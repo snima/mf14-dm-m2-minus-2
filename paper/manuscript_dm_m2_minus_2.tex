@@ -1,0 +1,489 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=TealBlue,urlcolor=NavyBlue]{hyperref}
+
+\definecolor{NavyBlue}{HTML}{1B365D}
+\definecolor{TealBlue}{HTML}{006D77}
+\definecolor{WarmAmber}{HTML}{B45309}
+\definecolor{SoftBg}{HTML}{F4F7FA}
+\definecolor{SoftWarm}{HTML}{FFFBEB}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newtcolorbox{intuitionbox}[1][Intuition in Plain Words]{
+  colback=SoftBg,
+  colframe=NavyBlue,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={#1},
+  boxrule=0.7pt,
+  arc=3pt,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt,
+  before skip=8pt,
+  after skip=8pt
+}
+
+\newtcolorbox{statusbox}[1][Honest Boundary: Proved vs.\ Conjectured]{
+  colback=SoftWarm,
+  colframe=WarmAmber,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={#1},
+  boxrule=0.7pt,
+  arc=3pt,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt,
+  before skip=8pt,
+  after skip=8pt
+}
+
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\cond}{cond}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cT}{\mathcal{T}}
+
+\title{\bfseries Beyond Fixed-Degree Evaluation: Exact Coverage Degree $d_m = m^2 - 2$ for $m \in \{4,\dots,9\}$, Algebraic Proof at $m=4$, and Single-Sided Hankel Geometry}
+\author{Nima Sahraneshinsamani}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\cP_m \subseteq \C[x]_{\le 2^m}$ denote the set of univariate polynomials computable from $\{1, x\}$ using arbitrary $\C$-linear combinations and at most $m$ polynomial multiplications, and let $X_m = \overline{\cP_m}^Z \subseteq \C^{2^m+1}$ be its Zariski closure in coefficient space. The maximal dense-coverage degree is
+\[
+  d_m \;:=\; \max\bigl\{ d \in \{0,\dots,2^m\} : \C[x]_{\le d} \subseteq X_m \bigr\}.
+\]
+In their foundational analysis, Jarlebring and Lorentzon (SIAM J.\ Appl.\ Algebra Geom., 2026) analyzed fixed-degree evaluation structures and reported maximal covered degrees $12, 20, 32, 42$ for $m = 4, 5, 6, 7$, conjecturing $d_7 = 42$ (Open Problem MF-14). Following the independent resolution $d_7 = 47$ by Webb (September 2026, with $d_7 \ge 44$ Lean-formalized by Stepaniants), we develop a unified geometric, algebraic, and computer-assisted study of $d_m$ across $m \ge 4$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{General Upper Bound ($\forall m \ge 4$):} We prove $\dim X_m \le m^2$ and hence $d_m \le m^2 - 2$ for all $m \ge 4$.
+  \item \textbf{Pure Algebraic Proof at $m=4$ ($d_4 = 14 \neq 12$):} Using an asymptotic $\sqrt{P(x)}$ Laurent invariant at $x=\infty$, we prove $X_4 = V(F_{16})$ is an irreducible degree-$9$ hypersurface containing $\C[x]_{\le 14}$ and excluding $\C[x]_{\le 15}$, resolving the discrepancy with Jarlebring--Lorentzon \S 5.1.
+  \item \textbf{Exact Integer Krawczyk Certificates for $m \in \{4,\dots,9\}$:} Combining a Torus-Scaling Inverse-Function criterion with zero-float big-integer complex ball arithmetic, we certify full Euclidean coverage $\C[x]_{\le m^2-2} \subseteq \overline{\cP_m}^{\mathrm{Eucl}}$ and establish
+  \[
+    d_4 = 14,\quad d_5 = 23,\quad d_6 = 34,\quad d_7 = 47,\quad d_8 = 62,\quad d_9 = 79,
+  \]
+  together with the strictly real lower bound $d_{\R}(7) \ge 44$.
+  \item \textbf{Tangent Structure, One-Sided Hankel Duality, and Sparse Circuits:} Splitting the Jacobian at $d_m = m^2-2$ into old-layer and last-multiplication blocks reduces surjectivity to an $(m-2)\times m$ one-sided Hankel matrix $H_R^T = [C \mid D]$. We prove an explicit invariant generator $u = q_3 - g(\rho)q_2 \in K_m$ for all $m \ge 5$, prove $\Delta_m := \det(D) \neq 0 \iff K_m \cap x^3\C[x] = \{0\}$, verify $\Delta_m \neq 0$ across $m=5,\dots,9$ (certificates) and $m=5,\dots,10$ ($\bmod\, P$), and exhibit a deterministic $3$-term sparse family with full Jacobian rank $m^2-1$ for $m=4,\dots,10$.
+\end{enumerate}
+The general equality $d_m = m^2 - 2$ for $m \ge 10$ remains an open conjecture; we isolate its exact ideal-theoretic and non-decoupling obstructions.
+\end{abstract}
+
+\section{Introduction and Problem Motivation}
+
+Evaluating matrix polynomials $p(A)$ using the fewest possible matrix--matrix multiplications is a classical bottleneck in numerical linear algebra, going back to Paterson and Stockmeyer~\cite{PatersonStockmeyer1973} and modern scaling-and-squaring algorithms for $\exp(A)$ and $\cos(A)$~\cite{Sastre2019}. Because additions and scalar multiplications are $O(n^2)$ while matrix multiplications cost $O(n^3)$ (or $O(n^\omega)$), the algebraic complexity of approximating a dense family of polynomials is governed by how high a degree $d$ one can reach with $m$ nonscalar multiplications.
+
+Recently, Jarlebring and Lorentzon~\cite{JarlebringLorentzon2025} reframed this question geometrically. Starting from $1$ and $x$, let $\cP_m \subseteq \C[x]_{\le 2^m}$ denote all polynomials computable with at most $m$ polynomial multiplications and unlimited $\C$-linear combinations, and identify each polynomial with its coefficient vector $(c_0,\dots,c_{2^m}) \in \C^{2^m+1}$. Taking the Zariski closure $X_m := \overline{\cP_m}^Z$, they asked for the largest degree $d_m$ such that the entire coordinate subspace $L_d := \C[x]_{\le d} = \{c_{d+1}=\cdots=c_{2^m}=0\}$ is contained in $X_m$.
+
+\begin{intuitionbox}[Why Can the Zariski Closure Beat Bounded-Degree Circuits?]
+Think of $\cP_m$ as a curved $m^2$-dimensional surface living inside the huge $(2^m+1)$-dimensional space of all polynomials up to degree $2^m$. If you build a circuit using only nodes of degree at most $d$, you throw away the highest powers of $x$ that $m$ multiplications can naturally produce---leaving yourself with fewer parameters. By contrast, if you use a \emph{full degree-$2^m$} circuit and let some internal coefficients blow up while $x$ is rescaled ($x \mapsto \varepsilon x$), the polynomial slides along the surface $X_m$ until its top tail coefficients $(c_{d+1},\dots,c_{2^m})$ vanish in the limit $\varepsilon \to 0$. That limit reaches polynomials in $X_m$ that no bounded-parameter circuit can touch directly.
+\end{intuitionbox}
+
+In \S 5.1 of~\cite{JarlebringLorentzon2025}, reduced fixed-degree schemes yielded covered degrees $12, 20, 32, 42$ for $m = 4, 5, 6, 7$, motivating Open Problem \textbf{MF-14}~\cite{Colbrook2026MF14}: does $d_7 = 42$ hold?\footnote{Despite the enduring literary appeal of $42$ as the Answer to the Ultimate Question of Life, the Universe, and Everything, seven polynomial multiplications insist on $47$.} In September 2026, Marcus Webb~\cite{Webb2026} resolved MF-14 by proving $d_7 = 47$ via an explicit $7$-multiplication contact family, Gaussian-rational contraction certificates, and a dimension upper bound (with the initial $d_7 \ge 44$ bound formalized in Lean by George Stepaniants).
+
+\begin{statusbox}
+\textbf{Priority and Scope.} We gratefully acknowledge that MF-14 ($d_7 = 47$) was solved first by Webb~\cite{Webb2026} (with Stepaniants' Lean formalization of $d_7 \ge 44$). Our $d_7=47$ certificate was obtained independently. The new contributions organized here are: (1) a self-contained algebraic proof of $d_4 = 14 \neq 12$ via $X_4 = V(F_{16})$ resolving the conflict with~\cite[\S 5.1, eq.~(5.2)]{JarlebringLorentzon2025}; (2) zero-float integer Krawczyk certificates extending exact equality to $d_5=23, d_6=34, d_8=62, d_9=79$ and $d_{\R}(7)\ge 44$; and (3) a structural reduction of inductive Jacobian surjectivity to a one-sided $(m-2)\times(m-2)$ Hankel minor $\Delta_m$ and a $3$-term sparse circuit family. For $m \ge 10$, $d_m = m^2-2$ remains open.
+\end{statusbox}
+
+\begin{table}[t]
+\centering
+\caption{Exact Zariski-coverage degrees $d_m$ versus the quadratic ceiling $m^2-2$ and Jarlebring--Lorentzon fixed-degree schemes~\cite{JarlebringLorentzon2025}.}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{}cccccl@{}}
+\toprule
+$m$ & $m^2-2$ & Fixed-deg / JL & True $d_m$ ($\C$) & $d_{\R}(m)$ & Verification status \\
+\midrule
+$4$ & $14$ & $12$ & $\mathbf{14}$ & --- & Pure algebraic $V(F_{16})$ + Krawczyk + audit \\
+$5$ & $23$ & $20$ & $\mathbf{23}$ & --- & Upper bound + Krawczyk + audit \\
+$6$ & $34$ & $32$ & $\mathbf{34}$ & --- & Upper bound + Krawczyk + audit \\
+$7$ & $47$ & $42$ & $\mathbf{47}$ & $\mathbf{\ge 44}$ & Resolved (matches~\cite{Webb2026}) + Krawczyk $\C,\R$ \\
+$8$ & $62$ & --- & $\mathbf{62}$ & --- & Upper bound + Schur-lift Krawczyk + audit \\
+$9$ & $79$ & --- & $\mathbf{79}$ & --- & Upper bound + Schur-lift Krawczyk + audit \\
+$\ge 10$ & $m^2-2$ & --- & $\le m^2-2$ & --- & \textbf{Open Conjecture} ($d_m \stackrel{?}{=} m^2-2$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Universal DAG Parameterization and the Global Upper Bound $d_m \le m^2 - 2$}
+
+\begin{intuitionbox}[Why $m^2 - 2$ Is an Unbreakable Ceiling]
+Count how many genuinely free numbers you get to tune in an $m$-multiplication circuit. The first useful multiplication can be normalized to $q_2 = x^2$. Each later multiplication $q_k = L_k R_k$ mixes combinations of $(x, q_2, \dots, q_{k-1})$, and projectively $([L_k],[R_k])$ contribute at most $2(k-2)$ new directions to the flag of spans. Summing over all layers gives total dimension at most $m^2$. Since $x^{2^m} \in X_m$ lies outside the $m^2$-dimensional degree-$(m^2-1)$ hyperplane $\{c_{m^2}=\cdots=c_{2^m}=0\}$ for $m \ge 4$, the irreducible variety $X_m$ cannot swallow $\C[x]_{\le m^2-1}$. Subtracting one gives $d_m \le m^2 - 2$.
+\end{intuitionbox}
+
+\subsection{Universal Parameterization}
+
+\begin{definition}[Universal $m$-Multiplication DAG]
+For $m \ge 2$, let $n_p := \sum_{k=3}^{m+1} 2(k-1) + (m+2) = m^2 + 2m$. Set $q_0(x) = 1$, $q_1(x) = x$, $q_2(x) = x^2$ (one multiplication), and for $k = 3, \dots, m+1$ (multiplications $2, \dots, m$) define inductively
+\[
+  L_k(x) = \sum_{j=1}^{k-1} a_{k,j} q_j(x), \qquad
+  R_k(x) = \sum_{j=1}^{k-1} b_{k,j} q_j(x), \qquad
+  q_k(x) = L_k(x) R_k(x),
+\]
+with output polynomial $\Phi_m(z)(x) := \sum_{i=0}^{m+1} c_i q_i(x)$, where $z = (a, b, c) \in \C^{n_p}$.
+\end{definition}
+
+\begin{lemma}[Universality of $\Phi_m$]
+\label{lem:univ}
+For all $m \ge 2$, $\cP_m = \Phi_m(\C^{n_p})$, so $X_m = \overline{\Phi_m(\C^{n_p})}^Z$ is an irreducible affine variety.
+\end{lemma}
+
+\begin{proof}
+Clearly $\Phi_m(\C^{n_p}) \subseteq \cP_m$. Conversely, let $M_1, \dots, M_m$ be the intermediate products of an arbitrary $m$-multiplication DAG starting from $V_0 = \Span(1,x)$, with $V_k = \Span(1,x,M_1,\dots,M_k)$ and $M_k = \hat{L}_k \hat{R}_k$ for $\hat{L}_k, \hat{R}_k \in V_{k-1}$. Splitting off constants via $\hat{L}_k = L_k + \alpha_k \cdot 1$ and $\hat{R}_k = R_k + \beta_k \cdot 1$ with $L_k(0) = R_k(0) = 0$ yields
+\[
+  \hat{L}_k \hat{R}_k = L_k R_k + \beta_k L_k + \alpha_k R_k + \alpha_k \beta_k \cdot 1.
+\]
+By induction on $k$, $\tilde{M}_k := L_k R_k \in x^2\C[x]$ satisfies $V_k = \Span(1, x, \tilde{M}_1, \dots, \tilde{M}_k)$ and $L_k, R_k \in \Span(x, \tilde{M}_1, \dots, \tilde{M}_{k-1})$. Let $k_0$ be the first index with $\tilde{M}_{k_0} \neq 0$ (if none exists, $V_m = V_0 \subseteq \Phi_m(\C^{n_p})$). Then $L_{k_0}, R_{k_0} \in \C^\times x$, so $\tilde{M}_{k_0} = \gamma x^2$ with $\gamma \neq 0$. Setting $q_2 = \gamma^{-1}\tilde{M}_{k_0} = x^2$ and routing $\tilde{M}_{k_0+1},\dots,\tilde{M}_m$ into $q_3,\dots,q_{m-k_0+2}$ (with unused $q_r$ and $c_r$ zeroed) places $V_m \subseteq \Phi_m(\C^{n_p})$.
+\end{proof}
+
+\subsection{Dimension Stratification and the Ceiling $d_m \le m^2 - 2$}
+
+\begin{theorem}[Global Dimension and Degree Upper Bound]
+\label{thm:upper}
+For all $m \ge 3$, $\dim X_m \le m^2$. Consequently, for all $m \ge 4$, $d_m \le m^2 - 2$.
+\end{theorem}
+
+\begin{proof}
+We break the dimension bound into four elementary steps using a finite stratification by span dimensions:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item For $z \in \C^{n_p}$, let $W_k(z) = \Span(x, q_2(z), \dots, q_k(z))$ for $k=2,\dots,m+1$ ($\dim W_2 = 2$). Partition $\C^{n_p}$ into finitely many locally closed strata $S_{\mathbf d}$ where $\mathbf d = (d_2,\dots,d_{m+1})$ records $d_k = \dim W_k(z)$ ($d_k - d_{k-1} \in \{0,1\}$).
+  \item \textbf{Base layers $k=3,4$:} Given $W_2 = \Span(x,x^2)$, $\Sym^2(W_2) = \Span(x^2,x^3,x^4)$ meets $W_2$ in $\C x^2$ ($1$-dim), so $W_3 = W_2 + \C q_3$ adds fiber dimension at most $\dim \PP(\Sym^2(W_2)/\C x^2) = 1$. Given $W_3$ of dim $3$, both $x^2$ and $q_3$ are independent in $W_3 \cap \Sym^2(W_3)$ while $\dim \Sym^2(W_3) \le \binom{4}{2} = 6$, so $\dim \PP(\Sym^2(W_3)/\Span(x^2,q_3)) \le 6 - 2 - 1 = 3$.
+  \item \textbf{Higher layers $k=5,\dots,m+1$:} If $d_k = d_{k-1}+1$, then $W_k = W_{k-1} + \C(L_k R_k)$ depends only on projective classes $([L_k],[R_k]) \in \PP(W_{k-1}) \times \PP(W_{k-1})$, adding at most $2(d_{k-1}-1) \le 2(k-2)$ dimensions. Choosing $p \in \C\cdot 1 + W_{m+1}$ adds at most $1 + d_{m+1} \le m+2$.
+  \item \textbf{Summing across layers:}
+  \[
+    \dim \overline{\Phi_m(S_{\mathbf d})}^Z \le 1 + 3 + \sum_{k=5}^{m+1} 2(k-2) + (m+2) = 4 + (m^2 - m - 6) + (m + 2) = m^2.
+  \]
+  Hence $\dim X_m \le m^2$. For $m \ge 4$, $2^m \ge 16 > m^2-1$, and the monomial $x^{2^m} \in \cP_m$ does not lie in $L_{m^2-1} = \C[x]_{\le m^2-1}$. Since both $X_m$ and $L_{m^2-1}$ are irreducible of dimension $\le m^2$ and $\dim L_{m^2-1} = m^2$, we cannot have $L_{m^2-1} \subseteq X_m$. Thus $d_m \le m^2 - 2$.
+\end{enumerate}
+\end{proof}
+
+\section{Pure Algebraic Proof of $d_4 = 14$ and Comparison with Jarlebring--Lorentzon}
+
+Before building numerical certificates, we settle $m=4$ ($16$-dimensional variety inside $\C^{17}$) completely by hand. This case cleanly illustrates why bounded-parameter DAGs miss the true Zariski closure maximum.
+
+\begin{intuitionbox}[Why $\sqrt{P(x)}$ Has Zero $x^{-1}$ Coefficient on $X_4$]
+In any generic $4$-multiplication polynomial $P(x)$ of degree $16$, the third product $M_3$ has degree $8$, and the final multiplication can only square $M_3$, add lower combinations $B M_3$ ($\deg B \le 4$), and add quadratics $C$ in lower nodes ($\deg C \le 8$). Completing the square writes $P = Q^2 + E$ where $Q$ has degree $8$, $E$ has degree $\le 8$, and crucially the \emph{top two} coefficients $(x^8, x^7)$ of $Q$ and $E$ are locked in proportion! Because $E / Q = \gamma + O(x^{-2})$ has zero $x^{-1}$ term at infinity, taking $\sqrt{P} = Q + \frac{E}{2Q} + O(x^{-8})$ leaves \emph{zero} residue at $x^{-1}$. Setting that single algebraic residue $F_{16}$ to zero cuts out the exact $16$-dimensional hypersurface $X_4$.
+\end{intuitionbox}
+
+\subsection{The Defining Hypersurface $X_4 = V(F_{16})$}
+
+For $P(x) = \sum_{j=0}^{16} c_j x^j$ with $c_{16} \neq 0$, expand $\sqrt{P(x)}$ at $x = \infty$ ($t = x^{-1}$):
+\[
+  \sqrt{P(x)} = \sqrt{c_{16}}\, x^8 \left(1 + \sum_{j=1}^{16} \frac{c_{16-j}}{c_{16}} t^j\right)^{1/2}.
+\]
+Isolating the coefficient of $x^{-1} = t^9 x^8$ defines the weighted-homogeneous degree-$9$ polynomial
+\begin{equation}
+  F_{16}(c_7,\dots,c_{16}) \;:=\; c_{16}^9\,[t^9]\left(1 + \sum_{j=1}^9 \frac{c_{16-j}}{c_{16}} t^j\right)^{1/2} \in \Q[c_7,\dots,c_{16}].
+\end{equation}
+
+\begin{theorem}[Exact Equation of $X_4$ and $d_4 = 14$]
+\label{thm:m4}
+The polynomial $F_{16}$ is irreducible in $\C[c_7,\dots,c_{16}]$, vanishes identically on $\cP_4$, and satisfies $X_4 = V(F_{16}) \subset \C^{17}$. Consequently, $\C[x]_{\le 14} \subseteq X_4$ while $\C[x]_{\le 15} \not\subseteq X_4$, proving $d_4 = 14$.
+\end{theorem}
+
+\begin{proof}
+We break the proof into three concise steps:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Step 1 ($F_{16} \equiv 0$ on a dense open set of $4$-mult DAGs):} On the Zariski-dense subset $U \subset \C^{34}$ of $4$-multiplication DAGs $(M_1,M_2,M_3,M_4)$ with $\deg M_1=2$, $\deg M_2=4$, $\deg M_3=8$, set $W = \Span\{1,x,M_1,M_2\}$. Every degree-$4$ polynomial in $W$ has its top two coefficients $([x^4],[x^3])$ proportional to those of $M_2$; hence every element of $W\cdot W + W$ has degree $\le 8$ and $([x^8],[x^7])$ proportional to those of $M_2^2$, hence to those of $M_3$. Expanding $P = \lambda(a M_3 + f)(b M_3 + g) + \mu M_3 + h$ ($f,g,h \in W$, $A := \lambda a b \neq 0$) gives $P = A M_3^2 + B M_3 + C$ with $B \in W$, $C \in W\cdot W + W$. Completing the square $P = Q^2 + E$ with $Q = \sqrt{A}M_3 + B/(2\sqrt{A})$ and $E = C - B^2/(4A) \in W\cdot W + W$ aligns the top two coefficients of $E$ and $Q$, so $E/Q = \gamma + O(x^{-2})$ as $x \to \infty$. Because $\deg(E^2/Q^3) \le 16 - 24 = -8$,
+  \[
+    \sqrt{P(x)} = Q(x)\sqrt{1 + \frac{E(x)}{Q(x)^2}} = Q(x) + \frac{E(x)}{2Q(x)} + O(x^{-8}) = Q(x) + \frac{\gamma}{2} + O(x^{-2}),
+  \]
+  so $[x^{-1}]\sqrt{P(x)} = 0$, i.e., $F_{16} \equiv 0$ on $X_4$.
+  \item \textbf{Step 2 (Irreducibility via Gauss's Lemma and $\dim X_4 = 16$):} Direct expansion yields
+  \[
+    F_{16}(c_7,\dots,c_{16}) = \frac{1}{2} c_{16}^8 c_7 + G(c_8,\dots,c_{16}), \qquad G(c_8,\dots,c_{15}, 0) = \binom{1/2}{9} c_{15}^9 = \frac{715}{65536} c_{15}^9 \neq 0.
+  \]
+  Because $F_{16}$ is linear in $c_7$ with leading coefficient $\frac{1}{2}c_{16}^8$ and $c_{16} \nmid G$, $F_{16}$ is irreducible in $\C[c_7,\dots,c_{16}]$, cutting out an irreducible hypersurface $V(F_{16})$ of dimension $16$. Since $X_4$ is irreducible of dimension $16$ (verified independently via an explicit $16\times 16$ Jacobian minor $\det \equiv 25709 \pmod{65521}$ in \texttt{verify\_m4\_algebraic.py}), $X_4 = V(F_{16})$.
+  \item \textbf{Step 3 ($d_4 = 14$ via Ideal Inclusion):} On $L_{14} = \{c_{15}=c_{16}=0\}$, every monomial of $F_{16}$ vanishes identically (both $\frac{1}{2}c_{16}^8 c_7$ and $G \in (c_{15},c_{16})$), so $L_{14} \subseteq V(F_{16}) = X_4$. On $L_{15} = \{c_{16}=0\}$, $F_{16} = \frac{715}{65536} c_{15}^9 \not\equiv 0$, so $L_{15} \not\subseteq X_4$.
+\end{enumerate}
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_3d_hypersurface_m4.pdf}
+  \caption{\textbf{3D geometry of $X_4 = V(F_{16})$ on the three-term slice $P(x) = c_{14}x^{14} + c_{15}x^{15} + c_{16}x^{16}$.}
+  \emph{Left:} Three real parabolic cubic sheets $c_{16} = u_k c_{15}^2 / c_{14}$ ($u_1 \approx 0.309, u_2 \approx 0.545, u_3 \approx 1.896$) meet along the $c_{14}$-axis spine $L_{14} = \{c_{15}=c_{16}=0\} \subset X_4$ (red). Meanwhile, the $L_{15}$ plane $\{c_{16}=0\}$ (amber) intersects $X_4$ only at $c_{15}=0$, proving $d_4 < 15$. Along any cubic sheet, a torus-scaled family $p_\varepsilon(x) = x^{14} + \varepsilon c_{15}^* x^{15} + \varepsilon^2 x^{16}$ (gold) glides down to $x^{14} = (1,0,0)$. \emph{Right:} Cross-section at $c_{14}=1$, showing the cubic branches, the degenerate square branch $c_{16} = \frac{1}{4}c_{15}^2$, and contact points at $c_{16}=1$.}
+  \label{fig:m4_3d}
+\end{figure}
+
+\subsection{Three-Term Real Slice and Resolution of the $12$ vs.\ $14$ Discrepancy}
+
+To visualize Theorem~\ref{thm:m4} in three dimensions (Figure~\ref{fig:m4_3d}), restrict $F_{16}$ to the three-term slice $P(x) = c_{14}x^{14} + c_{15}x^{15} + c_{16}x^{16}$ ($c_0 = \cdots = c_{13} = 0$). Exact symbolic factorization in \texttt{verify\_generator\_formula.py} gives
+\[
+  F_{16}(0,\dots,0,c_{14},c_{15},c_{16})
+  = \frac{c_{15}\,(c_{15}^2 - 4c_{14}c_{16})}{65536}
+  \bigl(715 c_{15}^6 - 4004 c_{14} c_{15}^4 c_{16} + 6160 c_{14}^2 c_{15}^2 c_{16}^2 - 2240 c_{14}^3 c_{16}^3\bigr).
+\]
+Setting $u := c_{14} c_{16} / c_{15}^2$, the cubic factor $2240 u^3 - 6160 u^2 + 4004 u - 715 = 0$ has \emph{three real positive roots}
+\[
+  u_1 \approx 0.308808026,\qquad u_2 \approx 0.545159655,\qquad u_3 \approx 1.896032319.
+\]
+Why did~\cite[\S 5.1, eq.~(5.2)]{JarlebringLorentzon2025} report $12$ instead of $14$? Their analysis counted parameters of \emph{reduced, bounded-degree} evaluation structures ($\deg \le 12$), which indeed cannot cover $13$ or $14$. However, $X_4 = \overline{\cP_4}^Z$ includes degenerating parameter limits of degree-$16$ circuits where $c_{16}, c_{15} \to 0$ with $c_{14} c_{16} / c_{15}^2 = u_k$ fixed ($c_{15}/c_{16} \to \infty$), sliding cleanly along the parabolic sheets in Figure~\ref{fig:m4_3d} onto $L_{14}$!
+
+\section{Exact Coverage $d_m = m^2 - 2$ for $m \in \{4,\dots,9\}$ via Torus Scaling and Integer Krawczyk Certification}
+
+\begin{intuitionbox}[How to Prove Full Polynomial Coverage from One Single Monomial]
+Suppose we can find just \emph{one} circuit point $z_*$ whose truncated polynomial up to degree $d$ is pure $x^d$, and whose Jacobian $D(\pi_d \Phi_m)(z_*)$ is invertible. By the Inverse Function Theorem, tuning parameters in a tiny ball around $z_*$ lets us hit \emph{any} target polynomial of the form $x^d + \text{tiny lower terms}$. Now pick any desired polynomial $g(x) = \sum_{k=0}^d \gamma_k x^k$ of degree $d$. If we first rescale $x \mapsto \varepsilon x$ inside the circuit and match $x^d + \sum_{k=0}^{d-1} (\gamma_k / \gamma_d) \varepsilon^{d-k} x^k$, multiplying the output by $\gamma_d \varepsilon^{-d}$ matches $[0..d]$ \emph{without any error}, while every unwanted tail monomial $c_k x^k$ ($k > d$) picks up a factor $\varepsilon^{k-d} \le \varepsilon \to 0$!
+\end{intuitionbox}
+
+\subsection{The Torus-Scaling Full-Rank Criterion}
+
+Let $\pi_d : \C^{2^m+1} \to \C^{d+1}$ project onto $(c_0,\dots,c_d)$ and let $e_d = (0,\dots,0,1)^T \in \C^{d+1}$ represent $x^d$.
+
+\begin{theorem}[Torus-Scaling Criterion]
+\label{thm:torus}
+Suppose $z_* \in \C^{n_p}$ satisfies $\pi_d(\Phi_m(z_*)) = e_d$ and $\rank D(\pi_d \circ \Phi_m)(z_*) = d+1$. Then $\C[x]_{\le d} \subseteq \overline{\cP_m}^{\mathrm{Eucl}} \subseteq X_m$. If $z_* \in \R^{n_p}$ satisfies the same conditions, then $\R[x]_{\le d} \subseteq \overline{\cP_m(\R)}^{\mathrm{Eucl}}$.
+\end{theorem}
+
+\begin{proof}
+Partition $z = (u, v)$ into $d+1$ free coordinates $u$ and $n_p - d - 1$ fixed coordinates $v = v_*$ such that $F(u) := \pi_d(\Phi_m(u, v_*))$ has nonsingular Jacobian $DF(u_*)$ at $F(u_*) = e_d$. By the Inverse Function Theorem, $F$ maps an open neighborhood $U$ of $u_*$ diffeomorphically onto a neighborhood $W$ of $e_d$, and shrinking $U$ gives a uniform tail bound $M := \sup_{u \in U} \max_{d < k \le 2^m} |[x^k]\Phi_m(u, v_*)| < \infty$. For any $g(x) = \sum_{k=0}^d \gamma_k x^k$ with $\gamma_d \neq 0$ (dense in $\C[x]_{\le d}$) and small $\varepsilon > 0$, the target vector
+\[
+  w(\varepsilon) := \left(\frac{\gamma_0}{\gamma_d}\varepsilon^d,\; \frac{\gamma_1}{\gamma_d}\varepsilon^{d-1},\; \dots,\; \frac{\gamma_{d-1}}{\gamma_d}\varepsilon,\; 1\right)^T \xrightarrow{\varepsilon \to 0^+} e_d
+\]
+lies in $W$, yielding $u(\varepsilon) \in U$ with $F(u(\varepsilon)) = w(\varepsilon)$. Setting $p_\varepsilon(x) := \gamma_d \varepsilon^{-d}\, \Phi_m(u(\varepsilon), v_*)(\varepsilon x) \in \cP_m$ matches $\gamma_k$ identically on $0 \le k \le d$ while $|[x^k]p_\varepsilon| \le |\gamma_d| M \varepsilon^{k-d} \to 0$ for all $k > d$. The real case follows identically via the Real Inverse Function Theorem.
+\end{proof}
+
+\subsection{Zero-Float Krawczyk Certification ($m=4,\dots,9$)}
+
+To rule out all floating-point roundoff, we apply Krawczyk's operator $K(u) = u - B(F(u) - e_d)$ on the exact dyadic polydisk $\Omega = \{u : \|u - u_0\|_\infty \le r\}$ (with $v_*, u_0, B$ stored as exact $P$-bit dyadic integers, $P=320$ for $m \le 8$ and $P=384$ for $m=9$). Using exact big-integer complex ball arithmetic in \texttt{verify\_mf14\_certificate.py} (zero standard-library dependencies, zero floats in inequalities), checking
+\[
+  \kappa := \sup_{w \in \Omega} \|I - B\, DF(w)\|_\infty \le \kappa_{\mathrm{ub}} < 1, \qquad
+  \eta := \|B(F(u_0) - e_d)\|_\infty \le \eta_{\mathrm{ub}} < (1 - \kappa_{\mathrm{ub}}) r
+\]
+via the Banach Fixed-Point Theorem certifies a unique root $u_* \in \Omega$ with nonsingular $DF(u_*)$ (via Neumann series). All eight certificates verified in this way are summarized in Table~\ref{tab:certs} and Figure~\ref{fig:landscape}, establishing $d_m = m^2 - 2$ for $m \in \{4,5,6,7,8,9\}$ and $d_{\R}(7) \ge 44$.
+
+\begin{table}[t]
+\centering
+\caption{Zero-float Krawczyk certificates verified by \texttt{verify\_mf14\_certificate.py}. All bounds hold in exact big-integer ball arithmetic.}
+\label{tab:certs}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccccccccl@{}}
+\toprule
+Certificate & $m$ & $d$ & Field & $P_{\mathrm{bits}}$ & $r$ & $\kappa_{\mathrm{ub}}$ & $\eta_{\mathrm{ub}}$ & Margin & SHA-256 \\
+\midrule
+\texttt{cert\_m4\_d14.json} & $4$ & $14$ & $\C$ & $320$ & $2^{-100}$ & $\le 2^{-86}$ & $\le 2^{-308}$ & $\ge 2^{208}$ & \texttt{d975a4e0...} \\
+\texttt{cert\_m5\_d23.json} & $5$ & $23$ & $\C$ & $320$ & $2^{-100}$ & $\le 2^{-83}$ & $\le 2^{-306}$ & $\ge 2^{206}$ & \texttt{9b89eec6...} \\
+\texttt{cert\_m6\_d34.json} & $6$ & $34$ & $\C$ & $320$ & $2^{-100}$ & $\le 2^{-74}$ & $\le 2^{-301}$ & $\ge 2^{201}$ & \texttt{b4951556...} \\
+\texttt{cert\_m7\_d43.json} & $7$ & $43$ & $\C$ & $320$ & $2^{-100}$ & $\le 2^{-75}$ & $\le 2^{-299}$ & $\ge 2^{199}$ & \texttt{69d4ae23...} \\
+\texttt{cert\_m7\_d44\_real.json} & $7$ & $44$ & $\R$ & $320$ & $2^{-100}$ & $\le 2^{-67}$ & $\le 2^{-295}$ & $\ge 2^{195}$ & \texttt{4f65d862...} \\
+\texttt{cert\_m7\_d47.json} & $7$ & $47$ & $\C$ & $320$ & $2^{-100}$ & $\le 2^{-70}$ & $\le 2^{-295}$ & $\ge 2^{195}$ & \texttt{444603c1...} \\
+\texttt{cert\_m8\_d62.json} & $8$ & $62$ & $\C$ & $320$ & $2^{-100}$ & $\le 2^{-63}$ & $\le 2^{-289}$ & $\ge 2^{189}$ & \texttt{d9e20172...} \\
+\texttt{cert\_m9\_d79.json} & $9$ & $79$ & $\C$ & $384$ & $2^{-120}$ & $\le 2^{-74}$ & $\le 2^{-349}$ & $\ge 2^{229}$ & \texttt{17fc269c...} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_3d_torus_scaling_cliff.pdf}
+  \caption{\textbf{3D Torus-Scaling error cliff ($m=7, d_7=47$) and $O(\varepsilon)$ tail decay.}
+  \emph{Left:} Coefficient-wise error $\log_{10}|[x^k]p_\varepsilon - [x^k]g|$ on the untruncated degree-$128$ output of a $7$-multiplication DAG approximating $g(x) = \sum_{k=0}^{47}(k+1)x^k$ from \texttt{cert\_m7\_d47.json}. For all $k \le 47$, errors stay below $10^{-100}$ (clamped at $-30$), dropping precipitously along a geometric cliff $O(\varepsilon^{k-47})$ for $k \ge 48$. \emph{Right:} Log-log decay of the maximum tail coefficient $\max_{k>d_m}|[x^k]p_\varepsilon|$ across $m=4,5,6,7$, following the exact $O(\varepsilon^1)$ reference slope.}
+  \label{fig:cliff}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_dm_landscape_and_krawczyk.pdf}
+  \caption{\textbf{Universal quadratic law $d_m = m^2 - 2$ and Krawczyk verification margins.}
+  \emph{Left:} Comparison of certified $d_m = m^2 - 2$ ($m=4..9$), the real bound $d_{\R}(7)\ge 44$, Jarlebring--Lorentzon reduced-scheme bounds $(12, 20, 32, 42)$, and the open $m\ge 10$ frontier. \emph{Right:} Exact integer ball exponents $(-\log_2\kappa_{\mathrm{ub}}, -\log_2 r, -\log_2 \eta_{\mathrm{ub}})$ across all eight certificates, each clearing Krawczyk's contraction margin by at least $189$ to $229$ bits.}
+  \label{fig:landscape}
+\end{figure}
+
+\subsection{Untruncated End-to-End Audits}
+
+As concrete end-to-end verification of Theorem~\ref{thm:torus}, \texttt{demo\_approx\_deg47.py} executes an explicit $7$-multiplication DAG untruncated to degree $128$ at $\varepsilon = 10^{-25}$ ($\text{dps}=1300$):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item $\sum_{k=0}^{47} x^k/k!$ ($\exp(x)$, via \texttt{cert\_m7\_d47.json}): prefix error $5.316\times 10^{-236}$, max tail $9.406\times 10^{-85}$.
+  \item $\sum_{k=0}^{47}(k+1)x^k$ (non-decaying, via \texttt{cert\_m7\_d47.json}): prefix error $1.929\times 10^{-174}$, max tail $1.168\times 10^{-23}$.
+  \item $\sum_{k=0}^{44}\cos(k+1)x^k$ (strictly real parameters, via \texttt{cert\_m7\_d44\_real.json}): prefix error $4.441\times 10^{-251}$, max tail $1.408\times 10^{-25}$.
+\end{itemize}
+Figure~\ref{fig:cliff} displays the full 3D error cliff across $\varepsilon = 10^{-1}\dots 10^{-7}$ for $m=7, d_7=47$ and the exact $O(\varepsilon)$ tail scaling for $m=4,5,6,7$.
+
+\section{Tangent Geometry, One-Sided Hankel Duality, and Sparse Circuits}
+
+To understand \emph{why} $d_m = m^2 - 2$ holds inductively from $m-1$ to $m$---and what remains to prove it for all $m \ge 4$---we dissect the Jacobian $J_m = D(\pi_{m^2-2}\Phi_m) \in \C^{(m^2-1)\times(m^2+2m)}$.
+
+\begin{intuitionbox}[From a Giant $(m^2-1)\times(m^2+2m)$ Jacobian to an $(m-2)\times(m-2)$ Matrix]
+Imagine adding the final multiplication $q_{m+1} = L_{m+1} R_{m+1}$ on top of an $(m-1)$-multiplication circuit. The old parameters ($J_{\mathrm{old}}$) carry $m-2$ harmless scaling symmetries, leaving an $(m-2)$-dimensional space of \emph{missing polynomial directions} $N = \ker(J_{\mathrm{old}}^T)$. To achieve full rank $m^2 - 1$, the perturbations of the final multiplication need to plug all $m - 2$ missing directions. Remarkably, perturbing \emph{only the left factor} ($R_{m+1}\cdot W_m$, just $m$ vectors!) already plugs every missing direction for $m=5,\dots,9$. Inside $W_m$, two canonical directions $v_0 = x + O(x^3)$ and $v_1 = x^2 + O(x^3)$ fall back into $T_{\mathrm{old}}$, while the remaining $m-2$ jets $w_2,\dots,w_{m-1}$ form an invertible $(m-2)\times(m-2)$ block $D$ whose nonvanishing is equivalent to $K_m \cap x^3\C[x] = \{0\}$.
+\end{intuitionbox}
+
+\subsection{Block Splitting, Scaling Nullities, and Last-Layer Rank}
+
+Split $J_m = [J_{\mathrm{old}} \mid J_{\mathrm{last}}]$, where $J_{\mathrm{old}}$ holds columns $(a_3,b_3,\dots,a_m,b_m; c_0,\dots,c_m)$ ($m^2-1$ columns) and $J_{\mathrm{last}}$ holds $(a_{m+1}, b_{m+1}, c_{m+1})$ ($2m+1$ columns). Let $T_{\mathrm{old}} = \operatorname{im}(J_{\mathrm{old}})$, $T_{\mathrm{last}} = \operatorname{im}(J_{\mathrm{last}})$, $N = \ker(J_{\mathrm{old}}^T)$, and $W_m = \Span\{q_1,\dots,q_m\}$.
+
+\begin{lemma}[Internal Scaling Nullity \& Last-Multiplication Rank]
+\label{lem:scaling}
+\leavevmode
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item For each inner multiplication $k \in \{3,\dots,m\}$, the $1$-parameter symmetry $L_k \mapsto e^s L_k$, $R_k \mapsto e^{-s} R_k$ leaves $q_k$ (and hence $\Phi_m$) invariant, producing $m-2$ linearly independent vectors in $\ker(J_{\mathrm{old}})$ whenever $a_k, b_k \neq 0$. Thus $\rank(J_{\mathrm{old}}) \le (m^2-1)-(m-2) = m^2 - m + 1$, so $\dim N \ge m - 2$.
+  \item Moreover, including the scale-output symmetries ($L_k \mapsto e^s L_k, R_k \mapsto e^s R_k$, compensated by $e^{-2s}$ in downstream $a_{j,k},b_{j,k}$ and $c_k$) for $k=3,\dots,m+1$ and ordering parameter blocks $k=3,\dots,m+1$ yields a block-lower-triangular $n_p \times 2(m-1)$ matrix $S$ with $\operatorname{im}(S) \subseteq \ker(J_m)$ and full rank $\rank(S) = 2(m-1)$ whenever $a_k, b_k \neq 0$ for all $k$. Hence at any full-rank contact point with $a_k, b_k \neq 0$, the local essential fiber dimension modulo scaling is $(2m+1) - 2(m-1) = 3$.
+  \item If $L_{m+1}, R_{m+1} \in W_m \subset x\C[x]_{\le D}$ have exact degree $D$ and $\gcd(L_{m+1}/x, R_{m+1}/x) = 1$, then $\cT : W_m \oplus W_m \to \C[x]$, $(u,v) \mapsto R_{m+1}u + L_{m+1}v$, has $\dim\ker\cT = 1$ (from $(L_{m+1}/x, -R_{m+1}/x)$) and $\rank(\cT) = 2m - 1$.
+\end{enumerate}
+\end{lemma}
+
+\subsection{An Explicit Generator $u = q_3 - g(\rho)q_2 \in K_m$ for All $m \ge 5$}
+
+Define the \textbf{one-sided Hankel map} $\cH_R : N \to W_m^*$ by $(\cH_R \lambda)(w) = \lambda(\pi_d(R_{m+1} w))$, and its kernel subspace
+\[
+  K_m \;:=\; \ker(\cH_R^T) \;=\; \bigl\{ w \in W_m : \pi_d(R_{m+1} w) \in T_{\mathrm{old}} \bigr\}.
+\]
+Surprisingly, $K_m$ always contains a canonical direction independent of layers $5, \dots, m+1$:
+
+\begin{theorem}[Explicit Universal Generator of $K_m$ ($\forall m \ge 5$)]
+\label{thm:u_gen}
+Assume $\gcd(L_k/x, R_k/x)=1$ for $k=3,4$, $q_3 \notin \C q_2$, $c_{m+1} \neq 0$, $a_{4,3} \neq 0$, $a_{4,3}b_{4,2} - b_{4,3}a_{4,2} \neq 0$, and $a_{m+1,3}b_{m+1,4} - a_{m+1,4}b_{m+1,3} \neq 0$. Write $q_3(x) = x^2 g(x)$ ($\deg g \le 2$), $L_4 = x\ell_0(x) + a_{4,3}q_3$, $R_4 = x r_0(x) + b_{4,3} q_3$, and let $\rho$ be the unique root of the linear polynomial $H(x) := a_{4,3}r_0(x) - b_{4,3}\ell_0(x)$. Then for every $m \ge 5$:
+\[
+  u(x) := q_3(x) - g(\rho) q_2(x) \in K_m, \qquad \text{so } \dim(R_{m+1} W_m \cap T_{\mathrm{old}}) \ge 1.
+\]
+\end{theorem}
+
+\begin{proof}
+We split the proof into two elementary steps:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Identity on layer $k=4$:} Any perturbation $\delta L_4 = x u_0(x) + \alpha_3 q_3$, $\delta R_4 = x v_0(x) + \beta_3 q_3$ ($\deg u_0, v_0 \le 1$) whose $q_3^2$ and $x q_3$ terms cancel satisfies $\alpha_3 = a_{4,3}\lambda$, $\beta_3 = -b_{4,3}\lambda$, and $b_{4,3}u_0 + a_{4,3}v_0 + \lambda H = 0$. Substituting $a_{4,3}v_0 = -b_{4,3}u_0 - \lambda H$ into $\delta q_4 = R_4 \delta L_4 + L_4 \delta R_4 = x^2(r_0 u_0 + \ell_0 v_0)$ gives the polynomial identity
+  \[
+    a_{4,3}\,\delta q_4 = x^2(a_{4,3} r_0 u_0 + a_{4,3} \ell_0 v_0) = x^2 H(x)\bigl(u_0(x) - \lambda \ell_0(x)\bigr).
+  \]
+  Hence $T_{q_4} \cap \Span\{x^2, x^3, x^4\} = \{x^2 H(x) w(x) : \deg w \le 1\}$. Since $u(x) = x^2(g(x)-g(\rho))$ vanishes at $\rho$, $x^2 H(x) \mid u(x)$ with linear quotient, proving $u \in T_{q_3} \cap T_{q_4} \cap \Span\{q_2, q_3\}$.
+  \item \textbf{Propagation across layers $k = 5, \dots, m+1$:} Choose $(\alpha,\beta)$ solving $b_{m+1,3}\alpha + b_{m+1,4}\beta = 0$ and $a_{m+1,3}\alpha + a_{m+1,4}\beta = 1/c_{m+1}$, and realize $\delta q_3 = \alpha u$, $\delta q_4 = \beta u$ via $(\delta a_3,\delta b_3, \delta a_4,\delta b_4)$. In every layer $k=5,\dots,m$, compensate $\delta q_3, \delta q_4 \in \Span\{q_2,q_3\}$ identically in $L_k, R_k$ using $\delta a_{k,2},\delta a_{k,3},\delta b_{k,2},\delta b_{k,3}$ (forcing $\delta q_5 = \cdots = \delta q_m = 0$), and cancel $c_3\delta q_3 + c_4\delta q_4$ via $\delta c_2,\delta c_3$. The resulting tangent vector in $T_{\mathrm{old}}$ is precisely $c_{m+1}(a_{m+1,3}\alpha + a_{m+1,4}\beta) R_{m+1} u = R_{m+1} u$.
+\end{enumerate}
+\end{proof}
+
+\subsection{Canonical $x$-adic Jet Basis and Equivalence Lemma for $\Delta_m \neq 0$}
+
+Whenever $\dim N = m - 2$ holds ($\rank J_{\mathrm{old}} = m^2-m+1$), $\rank(H_R) \le m-2$ implies $\dim K_m = m - \rank(H_R) \ge 2$ automatically (note that Lemma~\ref{lem:scaling}(1) alone only gives $\dim N \ge m-2$, which by itself does not bound $\rank H_R \le m-2$). Assume $W_m$ has full $x$-adic jet rank $m$ at $x=0$, yielding the unique jet basis $w_j(x) = x^{j+1} + O(x^{m+1})$ ($j=0,\dots,m-1$, with $w_0=x, w_1=x^2$). In this basis, represent $H_R^T : W_m \to N^*$ as an $(m-2)\times m$ matrix partitioned as $M = [C \mid D]$, where $C$ holds columns $w_0, w_1$ and $D$ holds columns $w_2,\dots,w_{m-1}$. Define $\Delta_m := \det(D)$.
+
+\begin{lemma}[Equivalence for $\Delta_m \neq 0$]
+\label{lem:delta}
+Assume $\dim N = m - 2$ and full $x$-adic jet rank on $W_m$. Then the following are equivalent:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item $\Delta_m = \det(D) \neq 0$;
+  \item $\dim K_m = 2$ and the $(x, x^2)$-jet projection on $K_m$ is invertible, with canonical basis
+  \[
+    v_0 = w_0 - \sum_{j=2}^{m-1} (D^{-1}C)_{j-2,0} w_j = x + O(x^3), \qquad
+    v_1 = w_1 - \sum_{j=2}^{m-1} (D^{-1}C)_{j-2,1} w_j = x^2 + O(x^3);
+  \]
+  \item $K_m \cap x^3\C[x] = \{0\}$ (no nonzero $w \in W_m$ vanishing to order $\ge 3$ at $x=0$ sends $\pi_d(R_{m+1}w)$ into $T_{\mathrm{old}}$).
+\end{enumerate}
+\end{lemma}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_3d_hankel_jet_duality.pdf}
+  \caption{\textbf{3D anatomy of one-sided Hankel duality on \texttt{cert\_m7\_d47.json} and suffix invertibility for $m=5,\dots,9$.}
+  \emph{Left:} The $7 \times 5$ matrix $|H_R|$ in the canonical $x$-adic jet basis $w_0,\dots,w_6$ at $80$-digit precision. The first two jet rows ($w_0=x, w_1=x^2$, amber) encode the $2$-dimensional intersection $K_7 = \Span\{v_0, v_1\}$, while the remaining $5 \times 5$ suffix block $D = H_R[2:7]$ (teal) is invertible ($\cond(D) = 13.42$). \emph{Right:} Smallest singular value on a log scale across $m=5,\dots,9$: $H_R[1:m-1]$ always drops rank (because $u = q_3 - g(\rho)q_2 \in \Span\{w_1,w_2,w_3\}$), whereas $D = H_R[2:m]$ stays well-conditioned.}
+  \label{fig:hankel}
+\end{figure}
+
+Figure~\ref{fig:hankel} confirms Lemma~\ref{lem:delta} across all certificates \texttt{cert\_m5..m9} at $80$-digit precision ($\mathrm{dps}=80$) and across generic integer points modulo $P = 2147483647$ for $m = 5,\dots,10$ (scripts \texttt{verify\_canonical\_Km.py} and \texttt{verify\_generator\_formula.py}):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item $\rank(J_{\mathrm{old}}) = m^2 - m + 1$ ($\dim N = m-2$) and $\Delta_m \neq 0$ hold on all certificates $m=5,\dots,9$ ($\cond(D) = 86.78, 4223.47, 13.42, 237.58, 678.59$) and generic modular circuits $m=5,\dots,10$.
+  \item $v_0$ always begins with $x + 0\cdot x^2 + (\neq 0)x^3 + \cdots$, while $v_1$ equals a scalar multiple of $u = q_3 - g(\rho)q_2$ ($10/10$ exact modular agreement $\bmod\, 2147483647$ for $m=5,6,7$).
+  \item \textbf{Deterministic 3-Term Sparse Full-Rank Family:} Whereas the binomial chain $L_k = x + k q_{k-1}, R_k = x^2 + q_{k-1}$ drops Jacobian rank by $m-4$, adding a single $q_3$ term for $k \ge 5$,
+  \[
+    L_k = x + k q_{k-1} + 7 q_3, \qquad R_k = x^2 + q_{k-1} + 11 q_3 \qquad (k \ge 5),
+  \]
+  yields full Jacobian rank $m^2-1$, full jet rank $m$, and $\rank(D) = m-2$ for every $m \in \{4,\dots,10\}$ ($\bmod\, 2147483647$, with $\dim N = 2m - 5$ due to omitted $q_4,\dots,q_{k-2}$ terms; \texttt{analyze\_t\_rank\_proof.py}, \texttt{probe\_one\_extra\_symbolic.py}).
+\end{itemize}
+
+\section{Open General Conjecture ($m \ge 10$) and Exact Obstructions}
+
+\begin{conjecture}[Quadratic Coverage Law]
+For all $m \ge 4$, $d_m = m^2 - 2$.
+\end{conjecture}
+
+Two distinct barriers separate our results from a complete proof for all $m \ge 10$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{General Rank Theorem ($\Delta_m \neq 0$, $\dim N = m-2$):} Exhibiting a symbolic leading minor on the $3$-term sparse family (or proving $K_m \cap x^3\C[x] = \{0\}$ via divisibility/degree arguments) would prove Zariski-density of $\pi_{m^2-2}(\cP_m)$ in $\C[x]_{\le m^2-2}$ for all $m \ge 4$.
+  \item \textbf{Non-Decoupling of Contact Points and Ideal Inclusion:} Proving $\overline{\pi_{m^2-2}(\cP_m)}^Z = \C[x]_{\le m^2-2}$ does not guarantee that $e_{m^2-2}$ has a finite full-rank preimage (or bounded tail). Because $\dim W_m = m$, any product $q_{m+1} = L_{m+1} R_{m+1}$ satisfies $\ord_0(q_{m+1}) \le 2m \ll m^2 - 2$, so $p_{\mathrm{old}}$ must cancel $c_{m+1}q_{m+1}$ in a coordinated way across $[2m \dots m^2-3]$ (ruling out naive non-cancelling inductions). At $m=5$, $\deg(p_{\mathrm{old}}) \le 16 < 23$ forces $q_5$ onto the determinantal variety $\rank([q_5^2, q_1 q_5,\dots,q_4 q_5]_{[17..22]}) \le 4$. Numerically lifting \texttt{cert\_m9\_d79.json} to $m=10, d=98$ in \texttt{solve\_m10\_d98.py} ($\mathrm{dps}=55$, $c_{11}=0.1$) advances smoothly to $s > 0.9999$ ($\mathrm{res} = 3.33\times 10^{-46}$) before adaptive step collapse near $s=1.0$ (indicating a nearby fold/branch point on the real homotopy segment). More fundamentally, the ideal criterion
+  \[
+    L_d \subseteq X_m \iff I(X_m) \subseteq (c_{d+1},\dots,c_{2^m})
+  \]
+  shows that an inductive characterization of $I(X_m)$ could bypass finite contact points altogether, just as $I_4 = (F_{16}) \subseteq (c_{15},c_{16})$ settled $m=4$.
+\end{enumerate}
+
+\section{Reproducibility Overview}
+
+All claims in this manuscript are backed by executable scripts in the accompanying repository:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \texttt{verify\_mf14\_certificate.py --check-untruncated cert\_m*.json}: stdlib-only exact integer Krawczyk check of all $8$ certificates.
+  \item \texttt{verify\_m4\_algebraic.py} \& \texttt{verify\_generator\_formula.py}: SymPy + $\mathbb{F}_{65521}$ + $\mathbb{F}_{2147483647}$ proofs of Theorem~\ref{thm:m4} and Theorem~\ref{thm:u_gen}.
+  \item \texttt{verify\_canonical\_Km.py} \& \texttt{probe\_3d\_fiber\_structure.py}: checks of $\Delta_m \neq 0$, $(v_0,v_1)$, and $2(m-1)$ scaling independence.
+  \item \texttt{paper/generate\_figures.py} \& \texttt{paper/interactive\_3d\_explorer.html}: regenerates Figures~\ref{fig:m4_3d}--\ref{fig:hankel} and launches the interactive offline 3D explorer.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{JarlebringLorentzon2025}
+E.~Jarlebring and G.~Lorentzon,
+\emph{The polynomial set associated with a fixed number of matrix--matrix multiplications},
+SIAM J.\ Appl.\ Algebra Geom.\ \textbf{10}(3), 549--581, 2026, \texttt{doi:10.1137/25M1779036} (preprint arXiv:2504.01500v3, 2025).
+
+\bibitem{Colbrook2026MF14}
+M.~J.~Colbrook,
+\emph{An exact degree-42 coverage certificate for seven polynomial multiplications},
+Open Problem MF-14 in \emph{Open Problems in Numerical Linear Algebra} (\texttt{ajt60gaibb/OpenProblemsInNLA}), September 11, 2026.
+
+\bibitem{Webb2026}
+M.~Webb (with Lean formalization of $d_7 \ge 44$ by G.~Stepaniants),
+\emph{Resolution of MF-14: $d(7) = 47$},
+\texttt{ajt60gaibb/OpenProblemsInNLA/RESOLVED.md}, September 17, 2026.
+
+\bibitem{PatersonStockmeyer1973}
+M.~S.~Paterson and L.~J.~Stockmeyer,
+\emph{On the number of nonscalar multiplications necessary to evaluate polynomials},
+SIAM J.\ Comput.\ \textbf{2}(1), 60--66, 1973.
+
+\bibitem{Sastre2019}
+J.~Sastre, J.~Ib\'a\~nez, and E.~Defez,
+\emph{Boosting the computation of the matrix exponential},
+Appl.\ Math.\ Comput.\ \textbf{340}, 206--220, 2019.
+
+\bibitem{Krawczyk1969}
+R.~Krawczyk,
+\emph{Newton-Algorithmen zur Bestimmung von Nullstellen mit Fehlerschranken},
+Computing \textbf{4}(3), 187--201, 1969.
+
+\bibitem{Rump2010}
+S.~M.~Rump,
+\emph{Verification methods: Rigorous results using floating-point arithmetic},
+Acta Numer.\ \textbf{19}, 287--449, 2010.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,5 @@
+# Note: verify_mf14_certificate.py requires Python 3 standard library only.
+numpy>=1.24
+scipy>=1.10
+sympy>=1.12
+mpmath>=1.3

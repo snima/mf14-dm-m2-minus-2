@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive 3D Explorer: d_m = m^2 - 2 &amp; MF-14</title>
+<style>
+  :root {
+    --navy: #1B365D;
+    --teal: #008080;
+    --amber: #D95F02;
+    --crimson: #B2182B;
+    --bg: #F4F7FA;
+    --card: #FFFFFF;
+    --border: #CBD5E1;
+    --text: #1E293B;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #1B365D 0%, #0F2942 100%);
+    color: #fff; padding: 18px 28px; box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+  }
+  header h1 { margin: 0 0 4px; font-size: 1.35rem; font-weight: 700; }
+  header p { margin: 0; font-size: 0.9rem; opacity: 0.88; }
+  .container { max-width: 1120px; margin: 20px auto; padding: 0 18px; }
+  .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tab-btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--navy);
+    padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.92rem;
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .panel {
+    display: none; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px; box-shadow: 0 4px 14px rgba(15,23,42,0.05);
+  }
+  .panel.active { display: block; }
+  .grid { display: grid; grid-template-columns: 1fr 310px; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  canvas {
+    width: 100%; height: 500px; background: #FAFBFD; border: 1px solid #E2E8F0;
+    border-radius: 10px; cursor: grab; display: block;
+  }
+  canvas:active { cursor: grabbing; }
+  .sidebar {
+    background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px;
+    font-size: 0.9rem;
+  }
+  .sidebar h3 { margin: 0 0 10px; color: var(--navy); font-size: 1.02rem; }
+  .control { margin-bottom: 12px; }
+  .control label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.85rem; }
+  input[type="range"] { width: 100%; }
+  .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border);
+    background: #fff; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+  }
+  .pill.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .stat-box {
+    background: #fff; border: 1px solid #E2E8F0; border-radius: 8px;
+    padding: 10px; margin-top: 10px; font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 0.82rem;
+  }
+  .fa-note {
+    direction: rtl; text-align: right; font-family: Tahoma, "Vazirmatn", sans-serif;
+    background: #FFFBEB; border-right: 4px solid var(--amber); padding: 10px 12px;
+    border-radius: 6px; margin-top: 12px; font-size: 0.86rem; color: #78350F;
+  }
+  .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Interactive 3D Explorer: Universal Polynomial Coverage d<sub>m</sub> = m<sup>2</sup> &minus; 2 &amp; MF-14</h1>
+  <p>Drag any 3D canvas to rotate &bull; Built strictly from verified algebraic formulas and exact integer certificates (m = 4..9)</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(0)">1. 3D Hypersurface X&#8324; = V(F&#8321;&#8326;) (m=4)</button>
+    <button class="tab-btn" onclick="switchTab(1)">2. 3D Torus-Scaling Error Cliff (m=7, d=47)</button>
+    <button class="tab-btn" onclick="switchTab(2)">3. 3D Hankel Matrix |H<sub>R</sub>| &amp; Krawczyk (m=4..9)</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div class="panel active" id="tab-0">
+    <div class="grid">
+      <div>
+        <canvas id="cv1" width="760" height="500"></canvas>
+        <div class="hint">Drag to rotate 3D surface. Red spine = L&#8321;&#8324; (c&#8321;&#8325;=c&#8321;&#8326;=0); Gold curve = Torus-scaling path p<sub>&epsilon;</sub>(x) &rarr; x<sup>14</sup>.</div>
+      </div>
+      <div class="sidebar">
+        <h3>Hypersurface X&#8324; Controls</h3>
+        <div class="control">
+          <label>Torus parameter &epsilon;: <span id="eps1-val">0.45</span></label>
+          <input type="range" id="eps1" min="0" max="0.58" step="0.01" value="0.45" oninput="drawTab1()">
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="show-l15" checked onchange="drawTab1()"> Show L&#8321;&#8325; plane (c&#8321;&#8326; = 0)</label>
+        </div>
+        <div class="stat-box" id="stat1"></div>
+        <div class="fa-note">
+          <strong>شهود هندسی (m=4):</strong> سه ورقهٔ سهموی واقعی روی محور قرمز <em>L<sub>14</sub></em> به هم می‌رسند. صفحهٔ نارنجی <em>L<sub>15</sub></em> (جایی که <em>c<sub>16</sub>=0</em>) فقط در <em>c<sub>15</sub>=0</em> با <em>X<sub>4</sub></em> تماس دارد؛ پس درجهٔ ۱۴ کامل پوشش داده می‌شود اما درجهٔ ۱۵ نه! با لغزاندن نوار &epsilon; ببینید چطور مدار درجه-۱۶ روی ورقه به سمت <em>x<sup>14</sup></em> سر می‌خورد.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div class="panel" id="tab-1">
+    <div class="grid">
+      <div>
+        <canvas id="cv2" width="760" height="500"></canvas>
+        <div class="hint">Drag to rotate 3D error cliff (m=7, d=47 on g(x) = &Sigma;(k+1)x<sup>k</sup>). Values clamped at &minus;30 (actual prefix &lt; 10<sup>&minus;100</sup>).</div>
+      </div>
+      <div class="sidebar">
+        <h3>Error Cliff Controls</h3>
+        <div class="control">
+          <label>Highlight &epsilon; = 10<sup>&minus;<span id="eps2-val">4</span></sup></label>
+          <input type="range" id="eps2" min="1" max="7" step="1" value="4" oninput="drawTab2()">
+        </div>
+        <div class="stat-box" id="stat2"></div>
+        <div class="fa-note">
+          <strong>پرتگاه خطا (m=7, d=47):</strong> برای تمام درجات پیشوند <em>k &le; 47</em> خطا عملاً صفر است (زیر 10<sup>&minus;100</sup>)، اما بلافاصله پس از <em>k = 48</em> با نرخ <em>O(&epsilon;<sup>k&minus;47</sup>)</em> سقوط می‌کند. با حرکت اسلایدر، برش طلایی متناظر با هر &epsilon; را ببینید.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div class="panel" id="tab-2">
+    <div class="grid">
+      <div>
+        <canvas id="cv3" width="760" height="500"></canvas>
+        <div class="hint">Drag to rotate 3D bars of |H<sub>R</sub>| in canonical x-adic jet basis (amber: w<sub>0</sub>, w<sub>1</sub>; teal: invertible (m&minus;2)&times;(m&minus;2) minor D).</div>
+      </div>
+      <div class="sidebar">
+        <h3>Select Multiplication Count m</h3>
+        <div class="pill-group" id="m-pills"></div>
+        <div class="stat-box" id="stat3"></div>
+        <div class="fa-note">
+          <strong>دوگانگی هانکل تک‌طرفه:</strong> برای <em>m=5..9</em> دو سطر نخست (نارنجی: <em>x, x<sup>2</sup></em>) به اشتراک دوبعدی <em>K<sub>m</sub></em> مربوط‌اند و بلوک سبزآبی <em>D = H<sub>R</sub>[2:m]</em> همیشه وارون‌پذیر است (&Delta;<sub>m</sub> &ne; 0).
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  "u_roots": [
+    0.30880802622353604,
+    0.5451596551275656,
+    1.8960323186488983
+  ],
+  "cliff": {
+    "m7_cliff_Z": [
+      [
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        1.087351450892583,
+        0.29167078139210756,
+        -0.8355683436958747,
+        -2.037213169021373,
+        -2.7386575277731637,
+        -3.64452370469967,
+        -4.786173029934958,
+        -5.7481392743112245,
+        -7.081422657033225,
+        -7.671137594915342,
+        -8.4950091543618,
+        -9.52180379259568,
+        -10.965539484641623,
+        -11.745345244602133,
+        -12.705038257173413,
+        -13.664210436939197,
+        -14.978639784078435,
+        -15.928457455702716,
+        -16.606979797514747,
+        -17.504070163535054,
+        -18.72066096238436,
+        -20.08885008881216,
+        -20.81541512821034,
+        -21.544314232955088,
+        -22.499262745766373,
+        -23.580156406852524,
+        -24.73478339250827,
+        -25.62818344252183
+      ],
+      [
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        0.06899557041458475,
+        -1.740530043492877,
+        -3.8984655500492797,
+        -6.106846875118089,
+        -7.748788371712386,
+        -9.661051495856983,
+        -11.794015036121875,
+        -13.787244666575402,
+        -16.26555374717213,
+        -17.6958174646833,
+        -19.528320443827916,
+        -21.575457794818426,
+        -24.048746351862945,
+        -25.771344629545993,
+        -27.714771202393667,
+        -29.702991207486818,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0
+      ],
+      [
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -0.932525705993939,
+        -3.743510797774641,
+        -6.904619912258212,
+        -10.113658644891613,
+        -12.74931660230952,
+        -15.662297753496283,
+        -18.79459937172616,
+        -21.79106282964894,
+        -25.2874655658272,
+        -27.697977535512234,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0
+      ],
+      [
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -1.9326751314518023,
+        -5.743806944026364,
+        -9.905234621571973,
+        -14.114338154390609,
+        -17.749365442195252,
+        -21.662419160433654,
+        -25.794656382282092,
+        -29.79144407554567,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0
+      ],
+      [
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -2.932690047455449,
+        -7.743836539838979,
+        -12.905296085859478,
+        -18.114406088244603,
+        -22.749370287250372,
+        -27.66243126979651,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0
+      ],
+      [
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -3.9326915387908756,
+        -9.743839499232596,
+        -15.905302232222414,
+        -22.114412881458588,
+        -27.74937077136745,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0
+      ],
+      [
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -4.9326916879217695,
+        -11.74383979517008,
+        -18.90530284685805,
+        -26.114413560778274,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0,
+        -30.0
+      ]
+    ],
+    "m7_cliff_eps_pows": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "m7_cliff_k_max": 75,
+    "tail_curves": {
+      "4": {
+        "d": 14,
+        "eps": [
+          0.01,
+          0.001,
+          0.0001,
+          1e-05,
+          1e-06,
+          1e-07
+        ],
+        "tail_max": [
+          0.1458283406839041,
+          0.01467767757913643,
+          0.0014687220614261823,
+          0.00014688175507800519,
+          1.4688271003057849e-05,
+          1.468828055264262e-06
+        ],
+        "prefix_max": [
+          1.553199894197206e-163,
+          7.637340908749012e-152,
+          4.1986725672294305e-139,
+          2.0440076427722622e-107,
+          2.0303534698525194e-115,
+          1.2479480001622644e-103
+        ]
+      },
+      "5": {
+        "d": 23,
+        "eps": [
+          0.01,
+          0.001,
+          0.0001,
+          1e-05,
+          1e-06,
+          1e-07
+        ],
+        "tail_max": [
+          0.23681392947980773,
+          0.02353029090109252,
+          0.0023515249360137416,
+          0.00023513745897538643,
+          2.3513595558198562e-05,
+          2.3513580524333754e-06
+        ],
+        "prefix_max": [
+          3.5094953582742253e-208,
+          5.745696699864588e-188,
+          4.0699928274262893e-166,
+          3.5814351179460765e-145,
+          5.091441819394572e-124,
+          4.6253498795628955e-82
+        ]
+      },
+      "6": {
+        "d": 34,
+        "eps": [
+          0.01,
+          0.001,
+          0.0001,
+          1e-05,
+          1e-06,
+          1e-07
+        ],
+        "tail_max": [
+          0.5025504282352762,
+          0.05012613271559417,
+          0.005011325406848188,
+          0.0005011196634900271,
+          5.01118375785289e-05,
+          5.011182470149628e-06
+        ],
+        "prefix_max": [
+          9.301221059273553e-263,
+          3.1517232690630364e-230,
+          1.451949530441841e-198,
+          6.110867915254318e-159,
+          1.58816474614807e-134,
+          1.5716219325330332e-102
+        ]
+      },
+      "7": {
+        "d": 47,
+        "eps": [
+          0.01,
+          0.001,
+          0.0001,
+          1e-05,
+          1e-06,
+          1e-07
+        ],
+        "tail_max": [
+          1.1721834098055828,
+          0.11680845886097779,
+          0.01167682760913635,
+          0.0011676426571086143,
+          0.00011676386475161765,
+          1.1676382465648119e-05
+        ],
+        "prefix_max": [
+          0.0,
+          5.1304710903679325e-285,
+          1.053210069822642e-239,
+          6.520438552093468e-195,
+          1.4042741989715903e-149,
+          1.6179626345464333e-104
+        ]
+      }
+    }
+  },
+  "certs": [
+    {
+      "file": "cert_m4_d14.json",
+      "m": 4,
+      "d": 14,
+      "real_only": false,
+      "P_bits": 320,
+      "R_shift": 100,
+      "kappa_exp": 86,
+      "eta_exp": 308,
+      "margin_bits": 208
+    },
+    {
+      "file": "cert_m5_d23.json",
+      "m": 5,
+      "d": 23,
+      "real_only": false,
+      "P_bits": 320,
+      "R_shift": 100,
+      "kappa_exp": 83,
+      "eta_exp": 306,
+      "margin_bits": 206
+    },
+    {
+      "file": "cert_m6_d34.json",
+      "m": 6,
+      "d": 34,
+      "real_only": false,
+      "P_bits": 320,
+      "R_shift": 100,
+      "kappa_exp": 74,
+      "eta_exp": 301,
+      "margin_bits": 201
+    },
+    {
+      "file": "cert_m7_d43.json",
+      "m": 7,
+      "d": 43,
+      "real_only": false,
+      "P_bits": 320,
+      "R_shift": 100,
+      "kappa_exp": 75,
+      "eta_exp": 299,
+      "margin_bits": 199
+    },
+    {
+      "file": "cert_m7_d44_real.json",
+      "m": 7,
+      "d": 44,
+      "real_only": true,
+      "P_bits": 320,
+      "R_shift": 100,
+      "kappa_exp": 67,
+      "eta_exp": 295,
+      "margin_bits": 195
+    },
+    {
+      "file": "cert_m7_d47.json",
+      "m": 7,
+      "d": 47,
+      "real_only": false,
+      "P_bits": 320,
+      "R_shift": 100,
+      "kappa_exp": 70,
+      "eta_exp": 295,
+      "margin_bits": 195
+    },
+    {
+      "file": "cert_m8_d62.json",
+      "m": 8,
+      "d": 62,
+      "real_only": false,
+      "P_bits": 320,
+      "R_shift": 100,
+      "kappa_exp": 63,
+      "eta_exp": 289,
+      "margin_bits": 189
+    },
+    {
+      "file": "cert_m9_d79.json",
+      "m": 9,
+      "d": 79,
+      "real_only": false,
+      "P_bits": 384,
+      "R_shift": 120,
+      "kappa_exp": 74,
+      "eta_exp": 349,
+      "margin_bits": 229
+    }
+  ],
+  "hankel": {
+    "5": {
+      "m": 5,
+      "d": 23,
+      "H_abs": [
+        [
+          0.045539087730817274,
+          0.2756749362352958,
+          0.3577948909380635
+        ],
+        [
+          2.0679988345846258e-80,
+          6.03853852953605e-81,
+          0.3302901574439913
+        ],
+        [
+          0.3240619761992609,
+          0.14266309482465822,
+          0.3331510057061995
+        ],
+        [
+          0.16318980655878806,
+          0.07184169867926365,
+          0.18692689983811323
+        ],
+        [
+          0.7309216811004233,
+          0.6542818786690586,
+          0.3740897202131755
+        ]
+      ],
+      "sv_pref_min": 4.826240162493618e-81,
+      "sv_suff_min": 0.012848380535087514,
+      "sv_suff_max": 1.115012967190176,
+      "cond_D": 86.78237417900243
+    },
+    "6": {
+      "m": 6,
+      "d": 34,
+      "H_abs": [
+        [
+          0.008835426293220362,
+          0.014470712190246652,
+          0.1021538886602169,
+          0.021643599920599634
+        ],
+        [
+          3.230596644608993e-81,
+          1.0411126570191136e-80,
+          1.690788928743055e-81,
+          0.05583384464994145
+        ],
+        [
+          0.3360939809842501,
+          0.5330255331204664,
+          0.7192860937302301,
+          0.47859346640932504
+        ],
+        [
+          0.1178388306652823,
+          0.18688554122186998,
+          0.25219086622958875,
+          0.16786185897822475
+        ],
+        [
+          0.22314695438762652,
+          0.3335180070257897,
+          0.44487992146414407,
+          0.3448615360920086
+        ],
+        [
+          0.4965116553601772,
+          0.68057292660393,
+          0.9455135237539245,
+          0.6886830752414616
+        ]
+      ],
+      "sv_pref_min": 3.808729515696727e-80,
+      "sv_suff_min": 0.000463536945939679,
+      "sv_suff_max": 1.9577361575902636,
+      "cond_D": 4223.473823907508
+    },
+    "7": {
+      "m": 7,
+      "d": 47,
+      "H_abs": [
+        [
+          0.06440834674136241,
+          0.05626834736956664,
+          0.09607954361834602,
+          0.13431230313327408,
+          0.12786189621946253
+        ],
+        [
+          1.483122625365698e-80,
+          2.35330346646635e-80,
+          2.749790975295076e-80,
+          2.8382657258916842e-80,
+          0.0006865233148084862
+        ],
+        [
+          0.11547978203729418,
+          0.08792055864151385,
+          0.09374050669852899,
+          0.1584015101772077,
+          0.06506777845181297
+        ],
+        [
+          0.04561923677207781,
+          0.03473221641953968,
+          0.03703133392504747,
+          0.06257507479097114,
+          0.08633612254979434
+        ],
+        [
+          0.10418662217543327,
+          0.05883136344149219,
+          0.1306190681995284,
+          0.2248730941531791,
+          0.17802531799687185
+        ],
+        [
+          0.08006992447312421,
+          0.07980950391465415,
+          0.06477307393539983,
+          0.04662783212975356,
+          0.12660112442661267
+        ],
+        [
+          0.06975956674215,
+          0.043467442145771105,
+          0.15909404814694428,
+          0.2296011733314951,
+          0.2181222653845192
+        ]
+      ],
+      "sv_pref_min": 2.130674501253752e-80,
+      "sv_suff_min": 0.04012747479669653,
+      "sv_suff_max": 0.5384246370610412,
+      "cond_D": 13.41785496817175
+    },
+    "8": {
+      "m": 8,
+      "d": 62,
+      "H_abs": [
+        [
+          0.054083784223375696,
+          0.060890220006934184,
+          0.021652369482918366,
+          0.020416436444384012,
+          0.10542906554195246,
+          0.0994245541518712
+        ],
+        [
+          1.1713727379549703e-78,
+          1.9858390988475707e-79,
+          1.14523690187503e-78,
+          9.997477072389614e-79,
+          1.0796909315813517e-78,
+          0.0012198697408720967
+        ],
+        [
+          0.0897270816447984,
+          0.28242546742608704,
+          0.18185089834146642,
+          0.062422784100432706,
+          0.22623925987517912,
+          0.34312840865616073
+        ],
+        [
+          0.03176860217900135,
+          0.09999503110327669,
+          0.06438578787365445,
+          0.022101293819437394,
+          0.08010184787574584,
+          0.02910357033558016
+        ],
+        [
+          0.13581390295202364,
+          0.47301987154926745,
+          0.17540008393845274,
+          0.1576151678562621,
+          0.2633868834457906,
+          0.533527464610337
+        ],
+        [
+          0.04142897447884364,
+          0.18718752975393657,
+          0.13225211950160323,
+          0.03425495322285688,
+          0.08821585019404546,
+          0.20845358032899258
+        ],
+        [
+          0.1758053523520822,
+          0.5438406032090946,
+          0.21962787301131756,
+          0.1940778826750121,
+          0.3244102872067758,
+          0.394068929146256
+        ],
+        [
+          0.16837470705589258,
+          0.547237309456038,
+          0.19494497562630722,
+          0.21671708542239934,
+          0.3076372725987021,
+          0.4689986102114138
+        ]
+      ],
+      "sv_pref_min": 3.136483978374355e-79,
+      "sv_suff_min": 0.006554749178966105,
+      "sv_suff_max": 1.5572545377471978,
+      "cond_D": 237.5765258485187
+    },
+    "9": {
+      "m": 9,
+      "d": 79,
+      "H_abs": [
+        [
+          0.03740332284188049,
+          0.05519204539487766,
+          0.046349997875281164,
+          0.05370147626479668,
+          0.13360855908797353,
+          1.317201154170853,
+          0.895001833084104
+        ],
+        [
+          7.174283183400882e-76,
+          5.3541103507216744e-76,
+          4.5064662296354675e-76,
+          1.1392879878697918e-75,
+          1.469637344179652e-75,
+          2.1501497017282337e-75,
+          0.023153705813671308
+        ],
+        [
+          1.4182182653709512,
+          0.9872072389920413,
+          1.2132555597046961,
+          0.9598476118163418,
+          5.0903004279917985,
+          5.527047811064478,
+          2.6645619656723287
+        ],
+        [
+          0.48778389363876856,
+          0.3395413827489826,
+          0.41728874556332585,
+          0.33013127585772983,
+          1.750764761097955,
+          1.9009802422079887,
+          1.0082911163293402
+        ],
+        [
+          0.4525273488845192,
+          0.7676121765597002,
+          0.8415086291063713,
+          0.24992399176043653,
+          2.8489547516177383,
+          2.916759919324423,
+          1.0734561607109603
+        ],
+        [
+          0.2688451312806545,
+          0.647992621376371,
+          0.5049565855597817,
+          0.13565524070913917,
+          1.6477791098259522,
+          1.8580988404628234,
+          0.5150917371645448
+        ],
+        [
+          0.28665810132511904,
+          0.826919872427926,
+          0.5479647422623447,
+          0.8311644610183032,
+          2.359643271776358,
+          2.3869885854884014,
+          1.545588429693602
+        ],
+        [
+          0.36463785782370467,
+          0.21092009552728685,
+          0.7814593523311419,
+          0.6670766854046452,
+          3.121133405518178,
+          1.966107350658824,
+          1.4862506257354444
+        ],
+        [
+          0.4840718630396532,
+          0.7321975986053689,
+          0.8394728406574784,
+          0.8089332994460937,
+          1.7104146140249712,
+          3.4320298091845864,
+          1.428168096879463
+        ]
+      ],
+      "sv_pref_min": 5.670903269045539e-76,
+      "sv_suff_min": 0.017326546336069556,
+      "sv_suff_max": 11.757686052769541,
+      "cond_D": 678.593750001578
+    }
+  }
+};
+
+let activeTab = 0;
+let selectedM = 7;
+const cam = [
+  { yaw: -0.68, pitch: 0.42 },
+  { yaw: -0.78, pitch: 0.44 },
+  { yaw: -0.62, pitch: 0.46 }
+];
+
+function switchTab(idx) {
+  activeTab = idx;
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  if (idx === 0) drawTab1();
+  if (idx === 1) drawTab2();
+  if (idx === 2) drawTab3();
+}
+
+function proj(x, y, z, c, W, H, scale) {
+  const cy = Math.cos(c.yaw), sy = Math.sin(c.yaw);
+  const cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
+  const x1 = x * cy - y * sy;
+  const y1 = x * sy + y * cy;
+  const z1 = z;
+  const y2 = y1 * cp - z1 * sp;
+  const z2 = y1 * sp + z1 * cp;
+  const persp = 4.2 / (4.2 + y2 * 0.35);
+  return [W * 0.5 + x1 * scale * persp, H * 0.54 - z2 * scale * persp, y2];
+}
+
+function setupDrag(cvId, tabIdx, drawFn) {
+  const cv = document.getElementById(cvId);
+  let dragging = false, lx = 0, ly = 0;
+  cv.addEventListener('mousedown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener('mouseup', () => dragging = false);
+  window.addEventListener('mousemove', e => {
+    if (!dragging || activeTab !== tabIdx) return;
+    cam[tabIdx].yaw += (e.clientX - lx) * 0.01;
+    cam[tabIdx].pitch = Math.max(-1.2, Math.min(1.3, cam[tabIdx].pitch + (e.clientY - ly) * 0.01));
+    lx = e.clientX; ly = e.clientY;
+    drawFn();
+  });
+}
+
+// ---------------- TAB 1: X_4 Hypersurface ----------------
+function drawTab1() {
+  const cv = document.getElementById('cv1');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const c = cam[0];
+  const eps = parseFloat(document.getElementById('eps1').value);
+  document.getElementById('eps1-val').textContent = eps.toFixed(2);
+  const showL15 = document.getElementById('show-l15').checked;
+
+  function toP(c14, c15, c16) {
+    return proj((c14 - 0.95) * 1.4, c15 * 0.85, (c16 - 0.5) * 1.35, c, W, H, 215);
+  }
+
+  // Axes box lines
+  ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1;
+  [[[0.4,-1,0],[1.5,-1,0]], [[0.4,-1,0],[0.4,1,0]], [[0.4,-1,0],[0.4,-1,1.2]]].forEach(([a,b]) => {
+    const p1 = toP(...a), p2 = toP(...b);
+    ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke();
+  });
+
+  // L15 plane
+  if (showL15) {
+    const corners = [[0.4,-1,0],[1.5,-1,0],[1.5,1,0],[0.4,1,0]].map(v => toP(...v));
+    ctx.fillStyle = 'rgba(217, 95, 2, 0.14)';
+    ctx.strokeStyle = 'rgba(217, 95, 2, 0.55)';
+    ctx.beginPath();
+    corners.forEach((p, i) => i === 0 ? ctx.moveTo(p[0],p[1]) : ctx.lineTo(p[0],p[1]));
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+
+  // Cubic sheets
+  const colors = ['rgba(0,128,128,0.38)', 'rgba(27,54,93,0.28)', 'rgba(59,130,246,0.22)'];
+  const strokes = ['#008080', '#1B365D', '#3B82F6'];
+  DATA.u_roots.forEach((uk, idx) => {
+    const nc14 = 12, ns = 16;
+    const quads = [];
+    for (let i = 0; i < nc14; i++) {
+      const a0 = 0.4 + 1.1 * i / nc14, a1 = 0.4 + 1.1 * (i+1) / nc14;
+      for (let j = 0; j < ns; j++) {
+        const s0 = -1 + 2 * j / ns, s1 = -1 + 2 * (j+1) / ns;
+        const pts = [[a0,s0],[a1,s0],[a1,s1],[a0,s1]].map(([c14, s]) => {
+          const lim = Math.min(1.0, Math.sqrt(c14 * 1.2 / uk));
+          const c15 = s * lim;
+          const c16 = uk * c15 * c15 / c14;
+          return toP(c14, c15, c16);
+        });
+        const depth = (pts[0][2]+pts[1][2]+pts[2][2]+pts[3][2]) * 0.25;
+        quads.push({ pts, depth });
+      }
+    }
+    quads.sort((a,b) => b.depth - a.depth);
+    ctx.fillStyle = colors[idx];
+    ctx.strokeStyle = strokes[idx];
+    ctx.lineWidth = 0.45;
+    quads.forEach(q => {
+      ctx.beginPath();
+      q.pts.forEach((p, k) => k === 0 ? ctx.moveTo(p[0],p[1]) : ctx.lineTo(p[0],p[1]));
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+  });
+
+  // L14 spine
+  const pA = toP(0.4, 0, 0), pB = toP(1.5, 0, 0);
+  ctx.strokeStyle = '#B2182B'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(pA[0],pA[1]); ctx.lineTo(pB[0],pB[1]); ctx.stroke();
+
+  // Torus-scaling curve along u_1
+  const u1 = DATA.u_roots[0];
+  const c15star = 1.0 / Math.sqrt(u1);
+  ctx.strokeStyle = '#E69F00'; ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  for (let i = 0; i <= 40; i++) {
+    const e = 0.58 * i / 40;
+    const p = toP(1.0, e * c15star, e * e);
+    if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+  }
+  ctx.stroke();
+
+  // Current eps point
+  const pCur = toP(1.0, eps * c15star, eps * eps);
+  ctx.fillStyle = '#E69F00'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(pCur[0], pCur[1], 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  const pTarget = toP(1.0, 0, 0);
+  ctx.fillStyle = '#B2182B';
+  ctx.beginPath(); ctx.arc(pTarget[0], pTarget[1], 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Labels
+  ctx.fillStyle = '#1B365D'; ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('L_14 (x^14)', pB[0] + 6, pB[1] + 4);
+  ctx.fillStyle = '#9A5B00';
+  ctx.fillText('p_eps', pCur[0] + 10, pCur[1] - 6);
+
+  document.getElementById('stat1').innerHTML =
+    `u_1 = ${u1.toFixed(6)}<br>` +
+    `u_2 = ${DATA.u_roots[1].toFixed(6)}<br>` +
+    `u_3 = ${DATA.u_roots[2].toFixed(6)}<br>` +
+    `c14 = 1.0000<br>` +
+    `c15 = ${(eps * c15star).toFixed(4)}<br>` +
+    `c16 = ${(eps * eps).toFixed(4)}<br>` +
+    `F16(0..0,1,c15,c16) = 0 (exact)`;
+}
+
+// ---------------- TAB 2: 3D Error Cliff ----------------
+function drawTab2() {
+  const cv = document.getElementById('cv2');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const c = cam[1];
+  const Z = DATA.cliff.m7_cliff_Z;
+  const kMax = DATA.cliff.m7_cliff_k_max;
+  const selRow = parseInt(document.getElementById('eps2').value, 10) - 1;
+  document.getElementById('eps2-val').textContent = selRow + 1;
+
+  function toP(k, rIdx, zVal) {
+    return proj((k / kMax - 0.5) * 2.2, (rIdx / 6 - 0.5) * 1.6, ((zVal + 15) / 16) * 1.1, c, W, H, 200);
+  }
+
+  const quads = [];
+  for (let r = 0; r < Z.length - 1; r++) {
+    for (let k = 0; k < kMax; k += 2) {
+      const k2 = Math.min(kMax, k + 2);
+      const pts = [
+        toP(k, r, Z[r][k]),
+        toP(k2, r, Z[r][k2]),
+        toP(k2, r + 1, Z[r + 1][k2]),
+        toP(k, r + 1, Z[r + 1][k])
+      ];
+      const avgZ = (Z[r][k] + Z[r][k2] + Z[r+1][k2] + Z[r+1][k]) * 0.25;
+      const depth = (pts[0][2] + pts[1][2] + pts[2][2] + pts[3][2]) * 0.25;
+      quads.push({ pts, avgZ, depth });
+    }
+  }
+  quads.sort((a, b) => b.depth - a.depth);
+  quads.forEach(q => {
+    const t = Math.max(0, Math.min(1, (q.avgZ + 30) / 31));
+    const R = Math.round(68 + t * 185);
+    const G = Math.round(1 + t * 210);
+    const B = Math.round(84 + (1 - Math.abs(t - 0.45) * 1.6) * 100);
+    ctx.fillStyle = `rgba(${R},${G},${Math.max(20,B)},0.86)`;
+    ctx.strokeStyle = 'rgba(30,41,59,0.35)';
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    q.pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  });
+
+  // Highlight selected eps slice
+  ctx.strokeStyle = '#E69F00'; ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  for (let k = 0; k <= kMax; k++) {
+    const p = toP(k, selRow, Z[selRow][k]);
+    if (k === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+  }
+  ctx.stroke();
+
+  // Divider line at k=47.5
+  const d1 = toP(47.5, 0, -30), d2 = toP(47.5, 6, -30), d3 = toP(47.5, 6, 1.5), d4 = toP(47.5, 0, 1.5);
+  ctx.fillStyle = 'rgba(178,24,43,0.12)';
+  ctx.strokeStyle = '#B2182B'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  [d1,d2,d3,d4].forEach((p,i) => i===0?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]));
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  const tail7 = DATA.cliff.tail_curves["7"];
+  const idxSweep = Math.max(0, Math.min(tail7.eps.length - 1, selRow - 1));
+  const tailVal = selRow === 0 ? 12.2 : tail7.tail_max[idxSweep];
+  const prefVal = selRow === 0 ? 0.0 : tail7.prefix_max[idxSweep];
+  document.getElementById('stat2').innerHTML =
+    `m = 7, d = 47 (target sum (k+1)x^k)<br>` +
+    `eps = 1e-${selRow + 1}<br>` +
+    `max prefix err [0..47]: ${prefVal.toExponential(2)}<br>` +
+    `max tail err [48..128]: ${tailVal.toExponential(2)}<br>` +
+    `log10(|err[48]|) = ${Z[selRow][48].toFixed(2)}`;
+}
+
+// ---------------- TAB 3: Hankel Matrix |H_R| & Krawczyk ----------------
+function initTab3Pills() {
+  const grp = document.getElementById('m-pills');
+  [4,5,6,7,8,9].forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'pill' + (m === selectedM ? ' active' : '');
+    btn.textContent = 'm=' + m;
+    btn.onclick = () => {
+      selectedM = m;
+      document.querySelectorAll('#m-pills .pill').forEach(b => b.classList.toggle('active', b.textContent === 'm=' + m));
+      drawTab3();
+    };
+    grp.appendChild(btn);
+  });
+}
+
+function drawTab3() {
+  const cv = document.getElementById('cv3');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const c = cam[2];
+
+  const cert = DATA.certs.find(x => x.m === selectedM && !x.real_only && (selectedM !== 7 || x.d === 47));
+  const hInfo = DATA.hankel[String(selectedM)];
+
+  if (!hInfo) {
+    ctx.fillStyle = '#1B365D'; ctx.font = 'bold 16px sans-serif';
+    ctx.fillText('m = 4 (d = 14): Exact algebraic hypersurface X_4 = V(F_16).', 120, 220);
+    ctx.font = '14px sans-serif'; ctx.fillStyle = '#475569';
+    ctx.fillText('Select m = 5, 6, 7, 8, or 9 to inspect the 3D Hankel matrix |H_R|.', 120, 250);
+  } else {
+    const Hmat = hInfo.H_abs; // m x (m-2)
+    const rows = Hmat.length, cols = Hmat[0].length;
+    const maxVal = Math.max(...Hmat.flat(), 1e-6);
+
+    function toP(ix, iy, iz) {
+      return proj((ix - (cols-1)*0.5) * 0.28, (iy - (rows-1)*0.5) * 0.25, (iz / maxVal - 0.35) * 1.15, c, W, H, 230);
+    }
+
+    const bars = [];
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const h = Hmat[j][i];
+        const pC = toP(i, j, h * 0.5);
+        bars.push({ j, i, h, depth: pC[2] });
+      }
+    }
+    bars.sort((a, b) => b.depth - a.depth);
+    bars.forEach(b => {
+      const dx = 0.35, dy = 0.35;
+      const z0 = 0, z1 = b.h;
+      const top = [
+        toP(b.i - dx, b.j - dy, z1),
+        toP(b.i + dx, b.j - dy, z1),
+        toP(b.i + dx, b.j + dy, z1),
+        toP(b.i - dx, b.j + dy, z1)
+      ];
+      const bot = [
+        toP(b.i - dx, b.j - dy, z0),
+        toP(b.i + dx, b.j - dy, z0),
+        toP(b.i + dx, b.j + dy, z0),
+        toP(b.i - dx, b.j + dy, z0)
+      ];
+      const isPrefix = b.j < 2;
+      const fillTop = isPrefix ? 'rgba(217,95,2,0.92)' : 'rgba(0,128,128,0.92)';
+      const fillSide = isPrefix ? 'rgba(180,83,9,0.78)' : 'rgba(15,94,94,0.78)';
+      ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 0.7;
+
+      // Draw 4 side faces + top
+      for (let e = 0; e < 4; e++) {
+        const e2 = (e + 1) % 4;
+        ctx.fillStyle = fillSide;
+        ctx.beginPath();
+        ctx.moveTo(bot[e][0], bot[e][1]); ctx.lineTo(bot[e2][0], bot[e2][1]);
+        ctx.lineTo(top[e2][0], top[e2][1]); ctx.lineTo(top[e][0], top[e][1]);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = fillTop;
+      ctx.beginPath();
+      top.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+  }
+
+  let html = `m = ${cert.m}, d = ${cert.d}<br>` +
+    `P_bits = ${cert.P_bits}, r = 2^-${cert.R_shift}<br>` +
+    `kappa <= 2^-${cert.kappa_exp}<br>` +
+    `eta <= 2^-${cert.eta_exp}<br>` +
+    `margin >= 2^${cert.margin_bits}<br>`;
+  if (hInfo) {
+    html += `<hr style="border:none;border-top:1px solid #E2E8F0;margin:6px 0">` +
+      `dim N = ${hInfo.m - 2}<br>` +
+      `sv_min(D) = ${hInfo.sv_suff_min.toExponential(2)}<br>` +
+      `cond(D) = ${hInfo.cond_D.toFixed(2)}<br>` +
+      `sv_min(prefix) = ${hInfo.sv_pref_min.toExponential(2)}`;
+  }
+  document.getElementById('stat3').innerHTML = html;
+}
+
+setupDrag('cv1', 0, drawTab1);
+setupDrag('cv2', 1, drawTab2);
+setupDrag('cv3', 2, drawTab3);
+initTab3Pills();
+drawTab1();
+</script>
+</body>
+</html>
