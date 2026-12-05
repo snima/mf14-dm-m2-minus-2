@@ -23,8 +23,8 @@ where $\mathcal{P}_m \subseteq \mathbb{C}[x]_{\le 2^m}$ is the set of univariate
 ## Repository Contents
 
 - **Paper & Interactive 3D Explorer (`paper/`):**
-  - `paper/manuscript_dm_m2_minus_2.pdf` — 12-page manuscript with intuition boxes, step-by-step proofs, and 3D/2D figures.
-  - `paper/manuscript_dm_m2_minus_2.tex` — LaTeX source.
+  - `paper/mf14-polynomial-coverage.pdf` — 12-page manuscript with intuition boxes, step-by-step proofs, and 3D/2D figures.
+  - `paper/mf14-polynomial-coverage.tex` — LaTeX source.
   - `paper/interactive_3d_explorer.html` — Offline interactive HTML5 3D visualizer (rotatable $X_4 = V(F_{16})$ hypersurface, $m=7$ torus-scaling error cliff, and 3D Hankel matrix $|H_R|$ for $m=5..9$).
   - `paper/figures/fig1..fig4.{pdf,png}` — Publication-grade 3D and 2D figures.
 - **Exact Integer Krawczyk Certificates:**
@@ -69,5 +69,9 @@ Open `paper/interactive_3d_explorer.html` directly in any modern web browser (no
 ---
 
 ## Citation & License
-**Author:** Nima Sahraneshinsamani  
+**Author:** Nima Sahraneshinsamani
 Released under the MIT License (`LICENSE`). If you use these certificates or proofs, please also cite Jarlebring & Lorentzon (2026) and Webb (2026) for the underlying framework and resolution of MF-14.
+
+## Scope of the Hankel criterion
+
+The one-sided rank test is sufficient for full Jacobian rank under the stated old-block codimension and full jet-rank assumptions. Coverage also uses the separately certified contact points. The auxiliary intersection-dimension conclusion requires a nonzero projected product; the degenerate case $R_{m+1}=0$ is included in the corrected manuscript. The exact coverage proofs and eight certificate files are independent of this auxiliary conclusion.

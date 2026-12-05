@@ -78,7 +78,7 @@
 \newcommand{\cH}{\mathcal{H}}
 \newcommand{\cT}{\mathcal{T}}
 
-\title{\bfseries Beyond Fixed-Degree Evaluation: Exact Coverage Degree $d_m = m^2 - 2$ for $m \in \{4,\dots,9\}$, Algebraic Proof at $m=4$, and Single-Sided Hankel Geometry}
+\title{\bfseries Polynomial Coverage with a Multiplication Budget\\Exact Degrees for $4\le m\le9$ and a One-Sided Hankel Criterion (MF-14)}
 \author{Nima Sahraneshinsamani}
 \date{December 2026}
 
@@ -90,7 +90,7 @@ Let $\cP_m \subseteq \C[x]_{\le 2^m}$ denote the set of univariate polynomials c
 \[
   d_m \;:=\; \max\bigl\{ d \in \{0,\dots,2^m\} : \C[x]_{\le d} \subseteq X_m \bigr\}.
 \]
-In their foundational analysis, Jarlebring and Lorentzon (SIAM J.\ Appl.\ Algebra Geom., 2026) analyzed fixed-degree evaluation structures and reported maximal covered degrees $12, 20, 32, 42$ for $m = 4, 5, 6, 7$, conjecturing $d_7 = 42$ (Open Problem MF-14). Following the independent resolution $d_7 = 47$ by Webb (September 2026, with $d_7 \ge 44$ Lean-formalized by Stepaniants), we develop a unified geometric, algebraic, and computer-assisted study of $d_m$ across $m \ge 4$:
+In their foundational analysis, Jarlebring and Lorentzon (SIAM J.\ Appl.\ Algebra Geom., 2026) used reduced-scheme analysis to report ambient-closure coverage bounds of maximal covered degrees $12, 20, 32, 42$ for $m = 4, 5, 6, 7$, conjecturing $d_7 = 42$ (Open Problem MF-14). Following the independent resolution $d_7 = 47$ by Webb (September 2026, with $d_7 \ge 44$ Lean-formalized by Stepaniants), we develop a unified geometric, algebraic, and computer-assisted study of $d_m$ across $m \ge 4$:
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
   \item \textbf{General Upper Bound ($\forall m \ge 4$):} We prove $\dim X_m \le m^2$ and hence $d_m \le m^2 - 2$ for all $m \ge 4$.
   \item \textbf{Pure Algebraic Proof at $m=4$ ($d_4 = 14 \neq 12$):} Using an asymptotic $\sqrt{P(x)}$ Laurent invariant at $x=\infty$, we prove $X_4 = V(F_{16})$ is an irreducible degree-$9$ hypersurface containing $\C[x]_{\le 14}$ and excluding $\C[x]_{\le 15}$, resolving the discrepancy with Jarlebring--Lorentzon \S 5.1.
@@ -99,7 +99,7 @@ In their foundational analysis, Jarlebring and Lorentzon (SIAM J.\ Appl.\ Algebr
     d_4 = 14,\quad d_5 = 23,\quad d_6 = 34,\quad d_7 = 47,\quad d_8 = 62,\quad d_9 = 79,
   \]
   together with the strictly real lower bound $d_{\R}(7) \ge 44$.
-  \item \textbf{Tangent Structure, One-Sided Hankel Duality, and Sparse Circuits:} Splitting the Jacobian at $d_m = m^2-2$ into old-layer and last-multiplication blocks reduces surjectivity to an $(m-2)\times m$ one-sided Hankel matrix $H_R^T = [C \mid D]$. We prove an explicit invariant generator $u = q_3 - g(\rho)q_2 \in K_m$ for all $m \ge 5$, prove $\Delta_m := \det(D) \neq 0 \iff K_m \cap x^3\C[x] = \{0\}$, verify $\Delta_m \neq 0$ across $m=5,\dots,9$ (certificates) and $m=5,\dots,10$ ($\bmod\, P$), and exhibit a deterministic $3$-term sparse family with full Jacobian rank $m^2-1$ for $m=4,\dots,10$.
+  \item \textbf{Tangent Structure, One-Sided Hankel Duality, and Sparse Circuits:} Splitting the Jacobian at $d_m = m^2-2$ into old-layer and last-multiplication blocks gives a sufficient one-sided test for surjectivity using an $(m-2)\times m$ one-sided Hankel matrix $H_R^T = [C \mid D]$. We prove an explicit invariant generator $u = q_3 - g(\rho)q_2 \in K_m$ for all $m \ge 5$, prove $\Delta_m := \det(D) \neq 0 \iff K_m \cap x^3\C[x] = \{0\}$, verify $\Delta_m \neq 0$ across $m=5,\dots,9$ (certificates) and $m=5,\dots,10$ ($\bmod\, P$), and exhibit a deterministic $3$-term sparse family with full Jacobian rank $m^2-1$ for $m=4,\dots,10$.
 \end{enumerate}
 The general equality $d_m = m^2 - 2$ for $m \ge 10$ remains an open conjecture; we isolate its exact ideal-theoretic and non-decoupling obstructions.
 \end{abstract}
@@ -117,7 +117,7 @@ Think of $\cP_m$ as a curved $m^2$-dimensional surface living inside the huge $(
 In \S 5.1 of~\cite{JarlebringLorentzon2025}, reduced fixed-degree schemes yielded covered degrees $12, 20, 32, 42$ for $m = 4, 5, 6, 7$, motivating Open Problem \textbf{MF-14}~\cite{Colbrook2026MF14}: does $d_7 = 42$ hold?\footnote{Despite the enduring literary appeal of $42$ as the Answer to the Ultimate Question of Life, the Universe, and Everything, seven polynomial multiplications insist on $47$.} In September 2026, Marcus Webb~\cite{Webb2026} resolved MF-14 by proving $d_7 = 47$ via an explicit $7$-multiplication contact family, Gaussian-rational contraction certificates, and a dimension upper bound (with the initial $d_7 \ge 44$ bound formalized in Lean by George Stepaniants).
 
 \begin{statusbox}
-\textbf{Priority and Scope.} We gratefully acknowledge that MF-14 ($d_7 = 47$) was solved first by Webb~\cite{Webb2026} (with Stepaniants' Lean formalization of $d_7 \ge 44$). Our $d_7=47$ certificate was obtained independently. The new contributions organized here are: (1) a self-contained algebraic proof of $d_4 = 14 \neq 12$ via $X_4 = V(F_{16})$ resolving the conflict with~\cite[\S 5.1, eq.~(5.2)]{JarlebringLorentzon2025}; (2) zero-float integer Krawczyk certificates extending exact equality to $d_5=23, d_6=34, d_8=62, d_9=79$ and $d_{\R}(7)\ge 44$; and (3) a structural reduction of inductive Jacobian surjectivity to a one-sided $(m-2)\times(m-2)$ Hankel minor $\Delta_m$ and a $3$-term sparse circuit family. For $m \ge 10$, $d_m = m^2-2$ remains open.
+\textbf{Priority and Scope.} We gratefully acknowledge that MF-14 ($d_7 = 47$) was solved first by Webb~\cite{Webb2026} (with Stepaniants' Lean formalization of $d_7 \ge 44$). Our $d_7=47$ certificate was obtained independently. The new contributions organized here are: (1) a self-contained algebraic proof of $d_4 = 14 \neq 12$ via $X_4 = V(F_{16})$ resolving the conflict with~\cite[\S 5.1, eq.~(5.2)]{JarlebringLorentzon2025}; (2) zero-float integer Krawczyk certificates extending exact equality to $d_5=23, d_6=34, d_8=62, d_9=79$ and $d_{\R}(7)\ge 44$; and (3) a sufficient criterion for inductive Jacobian surjectivity using a one-sided $(m-2)\times(m-2)$ Hankel minor $\Delta_m$ and a $3$-term sparse circuit family. For $m \ge 10$, $d_m = m^2-2$ remains open.
 \end{statusbox}
 
 \begin{table}[t]
@@ -189,11 +189,11 @@ We break the dimension bound into four elementary steps using a finite stratific
   \[
     \dim \overline{\Phi_m(S_{\mathbf d})}^Z \le 1 + 3 + \sum_{k=5}^{m+1} 2(k-2) + (m+2) = 4 + (m^2 - m - 6) + (m + 2) = m^2.
   \]
-  Hence $\dim X_m \le m^2$. For $m \ge 4$, $2^m \ge 16 > m^2-1$, and the monomial $x^{2^m} \in \cP_m$ does not lie in $L_{m^2-1} = \C[x]_{\le m^2-1}$. Since both $X_m$ and $L_{m^2-1}$ are irreducible of dimension $\le m^2$ and $\dim L_{m^2-1} = m^2$, we cannot have $L_{m^2-1} \subseteq X_m$. Thus $d_m \le m^2 - 2$.
+  Hence $\dim X_m \le m^2$. For $m\ge4$, induction from $m=4$ gives $2^m>m^2-1$, and the monomial $x^{2^m} \in \cP_m$ does not lie in $L_{m^2-1} = \C[x]_{\le m^2-1}$. Since both $X_m$ and $L_{m^2-1}$ are irreducible of dimension $\le m^2$ and $\dim L_{m^2-1} = m^2$, we cannot have $L_{m^2-1} \subseteq X_m$. Thus $d_m \le m^2 - 2$.
 \end{enumerate}
 \end{proof}
 
-\section{Pure Algebraic Proof of $d_4 = 14$ and Comparison with Jarlebring--Lorentzon}
+\section{Algebraic Proof of $d_4=14$ and Ambient Degenerations}
 
 Before building numerical certificates, we settle $m=4$ ($16$-dimensional variety inside $\C^{17}$) completely by hand. This case cleanly illustrates why bounded-parameter DAGs miss the true Zariski closure maximum.
 
@@ -244,7 +244,7 @@ We break the proof into three concise steps:
 
 \subsection{Three-Term Real Slice and Resolution of the $12$ vs.\ $14$ Discrepancy}
 
-To visualize Theorem~\ref{thm:m4} in three dimensions (Figure~\ref{fig:m4_3d}), restrict $F_{16}$ to the three-term slice $P(x) = c_{14}x^{14} + c_{15}x^{15} + c_{16}x^{16}$ ($c_0 = \cdots = c_{13} = 0$). Exact symbolic factorization in \texttt{verify\_generator\_formula.py} gives
+To visualize Theorem~\ref{thm:m4} in three dimensions (Figure~\ref{fig:m4_3d}), restrict $F_{16}$ to the three-term slice $P(x) = c_{14}x^{14} + c_{15}x^{15} + c_{16}x^{16}$ ($c_0 = \cdots = c_{13} = 0$). Exact symbolic factorization gives
 \[
   F_{16}(0,\dots,0,c_{14},c_{15},c_{16})
   = \frac{c_{15}\,(c_{15}^2 - 4c_{14}c_{16})}{65536}
@@ -254,7 +254,7 @@ Setting $u := c_{14} c_{16} / c_{15}^2$, the cubic factor $2240 u^3 - 6160 u^2 +
 \[
   u_1 \approx 0.308808026,\qquad u_2 \approx 0.545159655,\qquad u_3 \approx 1.896032319.
 \]
-Why did~\cite[\S 5.1, eq.~(5.2)]{JarlebringLorentzon2025} report $12$ instead of $14$? Their analysis counted parameters of \emph{reduced, bounded-degree} evaluation structures ($\deg \le 12$), which indeed cannot cover $13$ or $14$. However, $X_4 = \overline{\cP_4}^Z$ includes degenerating parameter limits of degree-$16$ circuits where $c_{16}, c_{15} \to 0$ with $c_{14} c_{16} / c_{15}^2 = u_k$ fixed ($c_{15}/c_{16} \to \infty$), sliding cleanly along the parabolic sheets in Figure~\ref{fig:m4_3d} onto $L_{14}$!
+Why did~\cite[\S 5.1, eq.~(5.2)]{JarlebringLorentzon2025} report $12$ instead of $14$? Their ambient-closure argument used a parameter count for \emph{reduced, bounded-degree} evaluation structures ($\deg \le 12$), which indeed cannot cover $13$ or $14$. However, $X_4 = \overline{\cP_4}^Z$ includes degenerating parameter limits of degree-$16$ circuits where $c_{16}, c_{15} \to 0$ with $c_{14} c_{16} / c_{15}^2 = u_k$ fixed ($c_{15}/c_{16} \to \infty$), sliding cleanly along the parabolic sheets in Figure~\ref{fig:m4_3d} onto $L_{14}$!
 
 \section{Exact Coverage $d_m = m^2 - 2$ for $m \in \{4,\dots,9\}$ via Torus Scaling and Integer Krawczyk Certification}
 
@@ -337,11 +337,12 @@ As concrete end-to-end verification of Theorem~\ref{thm:torus}, \texttt{demo\_ap
 Figure~\ref{fig:cliff} displays the full 3D error cliff across $\varepsilon = 10^{-1}\dots 10^{-7}$ for $m=7, d_7=47$ and the exact $O(\varepsilon)$ tail scaling for $m=4,5,6,7$.
 
 \section{Tangent Geometry, One-Sided Hankel Duality, and Sparse Circuits}
+A full-rank Jacobian at an arbitrary parameter point establishes local dominance of the projection. The coverage theorem also requires the specified contact point for its torus-scaling argument.
 
 To understand \emph{why} $d_m = m^2 - 2$ holds inductively from $m-1$ to $m$---and what remains to prove it for all $m \ge 4$---we dissect the Jacobian $J_m = D(\pi_{m^2-2}\Phi_m) \in \C^{(m^2-1)\times(m^2+2m)}$.
 
 \begin{intuitionbox}[From a Giant $(m^2-1)\times(m^2+2m)$ Jacobian to an $(m-2)\times(m-2)$ Matrix]
-Imagine adding the final multiplication $q_{m+1} = L_{m+1} R_{m+1}$ on top of an $(m-1)$-multiplication circuit. The old parameters ($J_{\mathrm{old}}$) carry $m-2$ harmless scaling symmetries, leaving an $(m-2)$-dimensional space of \emph{missing polynomial directions} $N = \ker(J_{\mathrm{old}}^T)$. To achieve full rank $m^2 - 1$, the perturbations of the final multiplication need to plug all $m - 2$ missing directions. Remarkably, perturbing \emph{only the left factor} ($R_{m+1}\cdot W_m$, just $m$ vectors!) already plugs every missing direction for $m=5,\dots,9$. Inside $W_m$, two canonical directions $v_0 = x + O(x^3)$ and $v_1 = x^2 + O(x^3)$ fall back into $T_{\mathrm{old}}$, while the remaining $m-2$ jets $w_2,\dots,w_{m-1}$ form an invertible $(m-2)\times(m-2)$ block $D$ whose nonvanishing is equivalent to $K_m \cap x^3\C[x] = \{0\}$.
+Imagine adding the final multiplication $q_{m+1} = L_{m+1} R_{m+1}$ on top of an $(m-1)$-multiplication circuit. Assume $\dim N=m-2$ and full jet rank on $W_m$. The old parameters ($J_{\mathrm{old}}$) carry $m-2$ harmless scaling symmetries, leaving an $(m-2)$-dimensional space of \emph{missing polynomial directions} $N = \ker(J_{\mathrm{old}}^T)$. To achieve full rank $m^2 - 1$, the perturbations of the final multiplication need to plug all $m - 2$ missing directions. Remarkably, perturbing \emph{only the left factor} ($R_{m+1}\cdot W_m$, just $m$ vectors!) already plugs every missing direction for $m=5,\dots,9$. Inside $W_m$, if $\Delta_m\ne0$, two canonical directions $v_0 = x + O(x^3)$ and $v_1 = x^2 + O(x^3)$ fall back into $T_{\mathrm{old}}$, while the remaining $m-2$ jets $w_2,\dots,w_{m-1}$ form a block $D$ whose nonvanishing is equivalent to $K_m \cap x^3\C[x] = \{0\}$.
 \end{intuitionbox}
 
 \subsection{Block Splitting, Scaling Nullities, and Last-Layer Rank}
@@ -354,7 +355,7 @@ Split $J_m = [J_{\mathrm{old}} \mid J_{\mathrm{last}}]$, where $J_{\mathrm{old}}
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
   \item For each inner multiplication $k \in \{3,\dots,m\}$, the $1$-parameter symmetry $L_k \mapsto e^s L_k$, $R_k \mapsto e^{-s} R_k$ leaves $q_k$ (and hence $\Phi_m$) invariant, producing $m-2$ linearly independent vectors in $\ker(J_{\mathrm{old}})$ whenever $a_k, b_k \neq 0$. Thus $\rank(J_{\mathrm{old}}) \le (m^2-1)-(m-2) = m^2 - m + 1$, so $\dim N \ge m - 2$.
   \item Moreover, including the scale-output symmetries ($L_k \mapsto e^s L_k, R_k \mapsto e^s R_k$, compensated by $e^{-2s}$ in downstream $a_{j,k},b_{j,k}$ and $c_k$) for $k=3,\dots,m+1$ and ordering parameter blocks $k=3,\dots,m+1$ yields a block-lower-triangular $n_p \times 2(m-1)$ matrix $S$ with $\operatorname{im}(S) \subseteq \ker(J_m)$ and full rank $\rank(S) = 2(m-1)$ whenever $a_k, b_k \neq 0$ for all $k$. Hence at any full-rank contact point with $a_k, b_k \neq 0$, the local essential fiber dimension modulo scaling is $(2m+1) - 2(m-1) = 3$.
-  \item If $L_{m+1}, R_{m+1} \in W_m \subset x\C[x]_{\le D}$ have exact degree $D$ and $\gcd(L_{m+1}/x, R_{m+1}/x) = 1$, then $\cT : W_m \oplus W_m \to \C[x]$, $(u,v) \mapsto R_{m+1}u + L_{m+1}v$, has $\dim\ker\cT = 1$ (from $(L_{m+1}/x, -R_{m+1}/x)$) and $\rank(\cT) = 2m - 1$.
+  \item Assume $\dim W_m=m$. Write $L=L_{m+1}$ and $R=R_{m+1}$. Suppose $L,R\in W_m\subset x\C[x]_{\le D}$ have degree $D$ and $\gcd(L/x,R/x)=1$. The map $\cT(u,v)=Ru+Lv$ on $W_m\oplus W_m$ then has kernel $\C(L,-R)$ and rank $2m-1$. Indeed, coprimality gives $(u,v)=((L/x)h,-(R/x)h)$. The degree bound gives $\deg h\le1$, and $u,v\in x\C[x]$ forces $h(0)=0$, so $h$ is a scalar multiple of $x$.
 \end{enumerate}
 \end{lemma}
 
@@ -370,9 +371,11 @@ Surprisingly, $K_m$ always contains a canonical direction independent of layers 
 \label{thm:u_gen}
 Assume $\gcd(L_k/x, R_k/x)=1$ for $k=3,4$, $q_3 \notin \C q_2$, $c_{m+1} \neq 0$, $a_{4,3} \neq 0$, $a_{4,3}b_{4,2} - b_{4,3}a_{4,2} \neq 0$, and $a_{m+1,3}b_{m+1,4} - a_{m+1,4}b_{m+1,3} \neq 0$. Write $q_3(x) = x^2 g(x)$ ($\deg g \le 2$), $L_4 = x\ell_0(x) + a_{4,3}q_3$, $R_4 = x r_0(x) + b_{4,3} q_3$, and let $\rho$ be the unique root of the linear polynomial $H(x) := a_{4,3}r_0(x) - b_{4,3}\ell_0(x)$. Then for every $m \ge 5$:
 \[
-  u(x) := q_3(x) - g(\rho) q_2(x) \in K_m, \qquad \text{so } \dim(R_{m+1} W_m \cap T_{\mathrm{old}}) \ge 1.
+  u(x) := q_3(x) - g(\rho) q_2(x) \in K_m, .
 \]
 \end{theorem}
+The dimension conclusion $\dim(\pi_d(R_{m+1}W_m)\cap T_{\mathrm{old}})\ge1$ additionally requires $\pi_d(R_{m+1}u)\ne0$. For example, take $m=5$, $L_3=x$, $R_3=x^2$, $L_4=x+q_3$, $R_4=x^2$, $q_5=q_4$, $L_6=q_3$, $R_6=q_4-q_5=0$, and $c_6=1$. The theorem's gcd and determinant assumptions hold and $u=x^3\in K_5$, while $R_6W_5=0$.
+
 
 \begin{proof}
 We split the proof into two elementary steps:
