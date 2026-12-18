@@ -1,5 +1,7 @@
 # MF-14: certificates for m = 10, 11, 12
 
+A short write-up with figures is in [`note/mf14-m10-m12-certificates.pdf`](note/mf14-m10-m12-certificates.pdf) (LaTeX source in the same folder).
+
 **Author:** Nima Sahraneshinsamani.
 
 Three new certificates for the complex full-coefficient closure of m-product outputs:

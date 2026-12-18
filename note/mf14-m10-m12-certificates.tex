@@ -1,0 +1,231 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,enumitem,graphicx,tikz,xcolor,tcolorbox}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\tcbuselibrary{skins}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\cP}{\mathcal{P}}
+\DeclareMathOperator{\rank}{rank}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+
+\title{How many polynomials can $m$ multiplications reach?\\[2pt]
+\large Computer-verified lower bounds $d_m\ge m^2-2$ for $m=10,11,12$\\
+\large (Open Problem MF-14 in the Open Problems in Numerical Linear Algebra list)}
+\author{Nima Sahraneshinsamani}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Suppose you may build a polynomial of $x$ using only $m$ multiplications, together with any number of additions and scalar multiples. How large a degree $d$ can you then reach, in the sense that \emph{every} complex polynomial of degree at most $d$ lies in the closure of the set of polynomials reachable this way? Call the largest such $d$ the \emph{degree coverage} $d_m$. (The certificates below prove the stronger statement that every such polynomial is a limit of reachable ones.) The same constructions evaluate a matrix polynomial $p(A)$ with $m$ matrix--matrix products, which is why the question matters for matrix functions. Problem MF-14 of the Open Problems in Numerical Linear Algebra list asks for $d_m$. It is known that $d_m\le m^2-2$ for all $m\ge4$ and that equality holds for $4\le m\le9$. \textbf{This note adds computer-verified lower bounds:} $d_{10}\ge98$, $d_{11}\ge119$ and $d_{12}\ge142$, which together with the upper bound give $d_m=m^2-2$ for $m=10,11,12$. Each lower bound is a certificate file checked in exact integer arithmetic by a stand-alone verifier. We explain what is checked, how the certificates were found, and how to reproduce them. No claim is made for $m\ge13$ or for all $m$.
+\end{abstract}
+
+\section{The problem, and what is added here}
+
+\paragraph{The question.} Write a polynomial computation as a straight-line program: start from the constants and from $x$, and repeatedly form linear combinations and \emph{one} product of two previously available polynomials. After $m$ products one has produced a polynomial of degree at most $2^m$ (square repeatedly), but only about $m^2$ free numbers (the coefficients of the linear combinations). So the set $\cP_m$ of reachable polynomials has dimension at most $m^2$, far below the $2^m+1$ coefficients of a generic polynomial of that degree, and it cannot contain all high-degree polynomials. The right question is therefore: up to which degree $d_m$ does $\cP_m$ (or its closure) contain \emph{everything}? Classical schemes such as Paterson and Stockmeyer \cite{PS} already show that the reachable degree grows quadratically in $m$; the exact constant is what is open.
+
+\paragraph{Why it matters.} Replace $x$ by a square matrix $A$: the same program computes $p(A)$ using $m$ matrix--matrix products, the dominant cost in evaluating a truncated Taylor series, a rational approximation or a Chebyshev expansion of a matrix function such as $\exp(A)$. A larger $d_m$ means fewer products for the same accuracy. Jarlebring and Lorentzon \cite{JL} study exactly the set $\cP_m$ and its algebraic structure.
+
+\paragraph{What was known.} For $m\ge4$ a dimension count gives $d_m\le m^2-2$ \cite{companion}: the closure $X_m$ is irreducible of dimension at most $m^2$, while it contains $x^{2^m}$, which lies outside the $m^2$-dimensional space of polynomials of degree at most $m^2-1$. Equality $d_m=m^2-2$ was certified for $4\le m\le9$ in \cite{companion}, and Webb obtained $d_7=47$ independently \cite{Webb}. The catalog entry MF-14 (``Degree coverage with seven matrix multiplications'' in \emph{Open Problems in Numerical Linear Algebra}, \url{https://github.com/ajt60gaibb/OpenProblemsInNLA}) lists the matching lower bound for $m\ge10$ as open.
+
+\paragraph{What is added.} Three lower bounds, $m=10,11,12$. For each, we exhibit one explicit circuit whose output is $x^d$ plus higher terms and whose derivative with respect to the parameters is invertible, and we prove this in exact arithmetic. The random search used for $m\le9$ fails from $m=10$ on, so the points were found by a different method (inductive seeding, Section~\ref{sec:finding}).
+
+\begin{tcolorbox}[colback=blue!4,colframe=blue!40!black,title={The idea in one paragraph}]
+With $m$ multiplications you can build a polynomial of degree up to $2^m$, but you only have about $m^2$ knobs to turn. So you cannot reach \emph{every} polynomial of high degree, and the question is where the reachable set stops being ``everything''. The answer turns out to be a clean staircase, $d_m=m^2-2$: every polynomial of degree at most $m^2-2$ is a limit of such circuits, and degree $m^2-1$ is out of reach. The upper half of the staircase is a dimension count. The lower half needs a witness: \emph{one} well-chosen circuit whose output is exactly $x^d$ plus higher terms, and whose derivative with respect to the knobs is invertible. We find such circuits for $m=10,11,12$ by climbing the staircase step by step, and then we prove, with exact integer arithmetic and no floating point in any inequality, that the witnesses are genuine.
+\end{tcolorbox}
+
+\paragraph{Reading guide.} Section~\ref{sec:setting} fixes notation and states the result. Section~\ref{sec:verifier} says exactly what the verifier checks. Section~\ref{sec:certs} lists the certificates. Section~\ref{sec:finding} explains how the points were found. Section~\ref{sec:repro} gives the reproduction commands and Section~\ref{sec:scope} the limits of the claim.
+
+\section{Setting and result}\label{sec:setting}
+
+We use the notation of the earlier manuscript in the companion repository \cite{companion}. A circuit with $m$ multiplications has the form
+\[
+q_0=1,\quad q_1=x,\quad q_2=x^2,\qquad q_k=L_kR_k\ (3\le k\le m+1),\qquad
+\Phi_m(z)=\sum_{i=0}^{m+1}c_iq_i,
+\]
+where $L_k,R_k$ are linear combinations of $q_1,\dots,q_{k-1}$, and the parameter vector $z=(a,b,c)\in\C^{n_m}$ has $n_m=m^2+2m$ entries. The image $\Phi_m(\C^{n_m})$ is $\cP_m$ \cite{companion}, so $X_m$ is irreducible. Put $d_m=\max\{d:\C[x]_{\le d}\subseteq X_m\}$. Two facts from \cite{companion} are used without change.
+
+\begin{theorem}[Upper bound \cite{companion}]\label{thm:upper}
+For all $m\ge4$, $\dim X_m\le m^2$ and $d_m\le m^2-2$.
+\end{theorem}
+
+\begin{theorem}[Torus-scaling criterion \cite{companion}]\label{thm:torus}
+Let $\pi_d$ be the projection onto the coefficients of $x^0,\dots,x^d$. Suppose $z_*\in\C^{n_m}$ satisfies $\pi_d\Phi_m(z_*)=x^d$ and $\rank D(\pi_d\circ\Phi_m)(z_*)=d+1$. Then $\C[x]_{\le d}\subseteq X_m$.
+\end{theorem}
+
+The criterion is turned into a finite check by choosing $d+1$ of the $n_m$ parameters as free coordinates $u$, fixing the other $2m+1$ at $v_*$, and writing $F(u)=\pi_d\Phi_m(u,v_*)-e_d$, where $e_d$ is the coefficient vector of $x^d$.
+
+\begin{theorem}\label{thm:main}
+$d_{10}=98$, $d_{11}=119$ and $d_{12}=142$.
+\end{theorem}
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig_landscape.pdf}
+\caption{Left: the certified degrees $d_m=m^2-2$ for $m=4,\dots,12$ lie on the dimension-count ceiling. Right: the verifier inverts an exact $(d+1)\times(d+1)$ complex matrix; at $m=12$ it is $143\times143$.}
+\label{fig:landscape}
+\end{figure}
+
+The upper bounds are Theorem~\ref{thm:upper}. The lower bounds are the three certificates of Section~\ref{sec:certs}, combined with Lemma~\ref{lem:kraw} and Theorem~\ref{thm:torus}.
+
+\section{What the verifier checks}\label{sec:verifier}
+
+\paragraph{Why one point is enough.}
+Suppose a circuit point $z_*$ has output $x^d+O(x^{d+1})$ and an invertible Jacobian of the first $d+1$ coefficients. Then, by the inverse function theorem, nearby circuits reach every polynomial $x^d+\text{(tiny lower terms)}$. To hit an arbitrary target $g=\sum_{k\le d}\gamma_kx^k$, rescale $x\mapsto\varepsilon x$ inside the circuit: the tiny lower terms become $\gamma_k\varepsilon^{d-k}/\gamma_d$, exactly the size the inverse function theorem allows, while every unwanted coefficient above degree $d$ is multiplied by at least one power of $\varepsilon$ and disappears as $\varepsilon\to0$. Figure~\ref{fig:profile} shows what such a point looks like: the first $d$ coefficients vanish to double precision, the coefficient of $x^d$ is $1$, and a very large tail sits above it, which the scaling argument is designed to tame.
+
+
+\begin{lemma}[Krawczyk certificate]\label{lem:kraw}
+Let $F:\C^N\to\C^N$ be a polynomial map, $u_0\in\C^N$, $B\in\C^{N\times N}$, $r>0$, and $\Omega=\{u:\|u-u_0\|_\infty\le r\}$. Put
+\[
+\kappa\ge\sup_{w\in\Omega}\|I-B\,DF(w)\|_\infty,\qquad \eta\ge\|B\,F(u_0)\|_\infty .
+\]
+If $\kappa<1$ and $\eta\le(1-\kappa)r$, then $F$ has a root $u_*\in\Omega$ and $DF(u_*)$ is invertible.
+\end{lemma}
+
+\begin{proof}
+Put $T(u)=u-BF(u)$. For $u,u'\in\Omega$ (a convex set), $T(u)-T(u')=\int_0^1(I-B\,DF(u'+t(u-u')))(u-u')\,dt$, so $\|T(u)-T(u')\|_\infty\le\kappa\|u-u'\|_\infty$. Also $\|T(u)-u_0\|_\infty\le\|T(u)-T(u_0)\|_\infty+\|BF(u_0)\|_\infty\le\kappa r+\eta\le r$, so $T(\Omega)\subseteq\Omega$. By Banach's fixed-point theorem $T$ has a fixed point $u_*\in\Omega$, hence $BF(u_*)=0$. Since $\|I-B\,DF(u_*)\|_\infty<1$, the matrix $B\,DF(u_*)$ is invertible by the Neumann series; therefore $B$ and $DF(u_*)$ are invertible and $F(u_*)=0$.
+\end{proof}
+
+By Lemma~\ref{lem:kraw}, a root $u_*$ gives $\pi_d\Phi_m(u_*,v_*)=e_d$ with an invertible $(d+1)\times(d+1)$ Jacobian, i.e.\ the hypotheses of Theorem~\ref{thm:torus}.
+
+\medskip\noindent
+The verifier \texttt{verify\_mf14\_certificate.py} uses only the Python standard library. All quantities are complex balls $\{z:|z-(\mathrm{re}+i\,\mathrm{im})2^{-P}|\le\mathrm{rad}\cdot2^{-P}\}$ with Python integers $\mathrm{re},\mathrm{im},\mathrm{rad}$; each multiplication rounds the centre and adds the rounding error to the radius, so every computed bound is an exact integer upper bound. A certificate file contains $m$, $d$, the partition into $d+1$ free and $2m+1$ fixed indices, the fixed parameters $v_*$, the centre $u_0$ and the matrix $B$ as dyadic integers scaled by $2^{-P}$, and $R=\text{R\_shift}$ with $r=2^{-R}$. The verifier (i) evaluates $F(u_0)$ with zero radius and computes $\eta$; (ii) evaluates $DF$ on the polydisk $\Omega$ (every free coordinate has radius $r$) and computes $\kappa$ as the largest row sum of the ball bounds of $I-BDF$; (iii) checks $\kappa<1$ and $\eta\cdot2^P<(1-\kappa)\,r2^P$ in integers and prints the margin ratio $(1-\kappa)r/\eta$. The option \texttt{--check-untruncated} re-evaluates the Jacobian with the full degree-$2^m$ polynomial products instead of truncating to degree $d$, and asserts bit-for-bit equality of all Jacobian balls.
+
+\begin{remark}
+The verifier trusts its own ball arithmetic and the evaluation routine \texttt{eval\_univ\_balls}. Neither is formally verified; both are unchanged from the earlier release \cite{companion}, where they were already used for $m\le9$. This work has not been independently reviewed.
+\end{remark}
+
+\section{The certificates}\label{sec:certs}
+
+All three certificates use $P=320$ bits and $r=2^{-100}$ and are complex ($\texttt{real\_only}$ is false).
+
+\begin{table}[h]
+\centering
+\caption{Verifier output for the new certificates (\texttt{--check-untruncated}, exact integer arithmetic).}
+\label{tab:certs}
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$m$ & $d=m^2-2$ & $N=d+1$ & fixed & $\kappa$ & $\eta$ & margin ratio & time\,(s)\\
+\midrule
+10 & 98 & 99 & 21 & $\le2^{-46}$ & $\le2^{-277}$ & $\ge2^{177}$ & 350\\
+11 & 119 & 120 & 23 & $\le2^{-46}$ & $\le2^{-279}$ & $\ge2^{179}$ & 1344\\
+12 & 142 & 143 & 25 & $\le2^{-36}$ & $\le2^{-269}$ & $\ge2^{169}$ & 3614\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Files in the companion repository (commit \texttt{8156fd96f658a6e44ab590ce1f220fd21789af25}).}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+file & SHA-256\\
+\midrule
+\texttt{cert\_m10\_d98.json} & \texttt{fb45ddf2b51815cb7abb0ec2d0f0a944830cc1c807abb9bfc0df5a69001b609c}\\
+\texttt{cert\_m11\_d119.json} & \texttt{6538183fe0881dcf05037c0cc144d6c688152a2abce8600a408a0fd4c9c78333}\\
+\texttt{cert\_m12\_d142.json} & \texttt{d4e0e6b1012714b35f6f7a0f562046040181b167d9499158b148599a49df8fa5}\\
+\texttt{verify\_mf14\_certificate.py} & \texttt{bd788b69c7766ddaa954202df0dfc692e3c9660acd742de8b4cbf9fc5a15f0a3}\\
+\texttt{generate\_certificates.py} & \texttt{8073cd7a33e1c002bd3d73a9d0c6e4e3b68321651adff66eb37b9ba89b06110c}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig_profile.pdf}
+\caption{The polynomial $\Phi_m(z)$ at the stepped points that became the certificates (double precision, before exact rounding): coefficients below degree $d$ are at most $10^{-11}$, the coefficient of $x^d$ is $1$, and the tail up to degree $2^m$ is huge. This is exactly the shape that the torus-scaling criterion needs.}
+\label{fig:profile}
+\end{figure}
+
+The times in Table~\ref{tab:certs} are from the original runs on one machine; a later re-run of the $m=10$ certificate from a fresh clone gave the same outputs (margin ratio $\ge2^{177}$) in 502\,s on a loaded machine. The $m=11$ and $m=12$ certificates were not re-run after their first verification.
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig_margins.pdf}
+\caption{Exact-test margins for all twelve certificates of this series (earlier values for $m\le9$ from \cite{companion}). The contraction weakens with $m$ (from $2^{-86}$ at $m=4$ to $2^{-36}$ at $m=12$), but the final inequality still holds with $169$ spare bits.}
+\label{fig:margins}
+\end{figure}
+
+\section{How the points were found}\label{sec:finding}
+
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=7mm,box/.style={draw,rounded corners,align=center,fill=blue!6,minimum height=11mm,font=\small,text width=29mm},arr/.style={-{Stealth},thick}]
+\node[box] (a) {certified point\\ for $m-1$\\ output $x^{d_0}+\cdots$};
+\node[box,right=of a] (b) {add a product,\\ output weight $0$\\ (same polynomial)};
+\node[box,right=of b] (c) {raise $d$ by one\\ (homotopy)\\ repeat $2m-1$ times};
+\node[box,right=of c,fill=orange!12] (d) {export, round,\\ verify in exact\\ integers};
+\draw[arr](a)--(b);\draw[arr](b)--(c);\draw[arr](c)--(d);
+\draw[arr,dashed] (d.south) -- ++(0,-6mm) -| node[pos=0.25,below,font=\scriptsize]{the verified point seeds $m+1$} (a.south);
+\end{tikzpicture}
+\caption{Inductive seeding. Only the last box is evidence; the first three only produce a candidate.}
+\label{fig:seeding}
+\end{figure}
+
+The generator of \cite{companion} searches at random for a starting point and fails from $m=10$ on. We replace only the search by \emph{inductive seeding}.
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item Start from a point $z_{m-1}$ with $\Phi_{m-1}(z_{m-1})=x^{d_0}+O(x^{d_0+1})$ and $d_0=(m-1)^2-2$ (the stepped double-precision point behind the previous certificate; for $m=10$ the $m=9$ certificate point).
+\item Embed it in the $m$-product circuit: append a new product $q_{m+1}=L_{m+1}R_{m+1}$ with random complex factor weights and set its output weight $c_{m+1}$ to $0$. Then $\Phi_m=\Phi_{m-1}$ as polynomials, so $z_m$ is again a point with leading term $x^{d_0}$.
+\item For $d=d_0+1,\dots,m^2-2$ ($2m-1$ steps), move to a point with $\pi_d\Phi_m=x^d$ by the homotopy of the generator, accepting a step only if the Newton residual and the condition number of the $(d+1)\times(d+1)$ Jacobian are small. Several seeds are run; a seed that fails at some $d$ is abandoned (for $m=10$ seed~0 stalled at $d=93$, for $m=13$ seed~2 failed at $d=144$).
+\item At $d=m^2-2$, the unchanged routine \texttt{refine\_and\_export} refines the point by Newton's method at 130 digits, rounds it to dyadic numbers, and computes $B=DF(u_0)^{-1}$.
+\end{enumerate}
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig_homotopy.pdf}
+\caption{Left: condition number of the $(d+1)\times(d+1)$ Jacobian along the successful seed of each $m$; it stays between $10^7$ and $10^{10}$, so the system never degenerates on the way up. Right: Newton residual at each step (double precision).}
+\label{fig:homotopy}
+\end{figure}
+
+Steps 1--3 are heuristic and use floating point; they only supply a candidate. The claim rests on the exact check of Section~2 applied to the exported file.
+
+\section{Reproduction}\label{sec:repro}
+
+\begin{verbatim}
+git clone https://github.com/snima/mf14-dm-m2-minus-2
+cd mf14-dm-m2-minus-2
+git checkout 8156fd96f658a6e44ab590ce1f220fd21789af25
+python3 verify_mf14_certificate.py --check-untruncated cert_m10_d98.json   # ~6-8 min
+python3 verify_mf14_certificate.py --check-untruncated cert_m11_d119.json  # ~22 min
+python3 verify_mf14_certificate.py --check-untruncated cert_m12_d142.json  # ~1 h
+\end{verbatim}
+
+The scripts used for seeding and export are in the folder \texttt{seeding/} of the same commit; their logs for the three verifier runs are in the same folder.
+
+\section{Scope and open points}\label{sec:scope}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item The result is for the complex model and for the three values $m=10,11,12$. It does not prove $d_m=m^2-2$ for all $m\ge4$.
+\item The method does not yet give a certificate for $m=13$ (one seed reached $d=163$ of $167$ and continues; nothing is claimed).
+\item Real coverage is not addressed.
+\item The certificates are computer-assisted. A formal verification (for example in a proof assistant) of the verifier and of Lemma~\ref{lem:kraw} has not been done.
+\item The checks establish that $\C[x]_{\le d}\subseteq X_m$; they do not give a numerically stable algorithm for evaluating a given polynomial with $m$ multiplications.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{companion}
+N.~Sahraneshinsamani, \emph{Exact degree coverage $d_m=m^2-2$ for $4\le m\le9$, an algebraic proof for $m=4$, and manuscript}, companion repository \url{https://github.com/snima/mf14-dm-m2-minus-2}, files \texttt{paper/mf14-polynomial-coverage.tex}, \texttt{generate\_certificates.py}, \texttt{verify\_mf14\_certificate.py}.
+\bibitem{PS}
+M.~S.~Paterson and L.~J.~Stockmeyer, On the number of nonscalar multiplications necessary to evaluate polynomials, \emph{SIAM J.\ Comput.} \textbf{2}(1), 60--66, 1973.
+\bibitem{JL}
+E.~Jarlebring and G.~Lorentzon, \emph{The polynomial set associated with a fixed number of matrix--matrix multiplications}, SIAM J.\ Appl.\ Algebra Geom.\ \textbf{10}(3), 549--581, 2026.
+\bibitem{Webb}
+M.~Webb, resolution of MF-14 for seven products ($d_7=47$), recorded in the catalog \texttt{ajt60gaibb/OpenProblemsInNLA}, 2026.
+\bibitem{Krawczyk}
+R.~Krawczyk, Newton-Algorithmen zur Bestimmung von Nullstellen mit Fehlerschranken, \emph{Computing} \textbf{4}, 187--201, 1969.
+\end{thebibliography}
+
+\end{document}
