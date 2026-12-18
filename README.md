@@ -75,3 +75,7 @@ Released under the MIT License (`LICENSE`). If you use these certificates or pro
 ## Scope of the Hankel criterion
 
 The one-sided rank test is sufficient for full Jacobian rank under the stated old-block codimension and full jet-rank assumptions. Coverage also uses the separately certified contact points. The auxiliary intersection-dimension conclusion requires a nonzero projected product; the degenerate case $R_{m+1}=0$ is included in the corrected manuscript. The exact coverage proofs and eight certificate files are independent of this auxiliary conclusion.
+
+## Additional certificates for m = 10, 11, 12
+
+See [README_m10_m12.md](README_m10_m12.md): `cert_m10_d98.json`, `cert_m11_d119.json` and `cert_m12_d142.json`, verified with the same unchanged exact verifier.
