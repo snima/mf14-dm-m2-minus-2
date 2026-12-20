@@ -79,3 +79,7 @@ The one-sided rank test is sufficient for full Jacobian rank under the stated ol
 ## Additional certificates for m = 10, 11, 12
 
 See [README_m10_m12.md](README_m10_m12.md): `cert_m10_d98.json`, `cert_m11_d119.json` and `cert_m12_d142.json`, verified with the same unchanged exact verifier.
+
+## Additional certificate for m = 13 (d_13 = 167) and independent Reverse-Mode AD verifier
+
+See [README_m13_v2.md](README_m13_v2.md): [`cert_m13_d167.json`](cert_m13_d167.json) (dual-verified `PASS` by both the unchanged `v1` verifier and the independent [`v2/verify_reverse_ad.py`](v2/verify_reverse_ad.py) verifier).
